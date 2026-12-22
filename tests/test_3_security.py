@@ -1,27 +1,18 @@
 """Attacks and limits: viruses, password guessing, and accounts that must not do more than they are allowed to."""
-import secrets
-
 import pytest
 
 from conftest import new_password
-from helpers import Api, WebLogin, new_mail, port_open, smtp_send, step, wait_for
+from helpers import Api, Bans, WebLogin, new_mail, port_open, smtp_send, spam_verdict, step, virus_mail, wait_for
 
 OUTSIDE = "paula@peer.test"
 
 
 def test_virus_is_refused(api, peer, alice):
     """A mail with the EICAR test virus is refused, and because of the virus"""
-    # In two parts, so that no virus scanner complains about this file. The "virus" is a harmless industry standard.
-    eicar = "X5O!P%@AP[4\\PZX54(P^)7CC)7}$" + "EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
-    # The random text is needed: the spam filter remembers the verdict for mail with the same content, and the test
-    # would pass even with the virus scanner switched off.
-    msg = new_mail(OUTSIDE, alice.address, subject="Invoice", text=f"Invoice {secrets.token_hex(8)}\n")
-    msg.add_attachment(eicar.encode(), maintype="application", subtype="octet-stream", filename="invoice.txt")
+    msg = virus_mail(OUTSIDE, alice.address)
     reply = peer.send(msg, alice.address)
     assert 500 <= reply.code < 600, reply
-    verdict = next(h for h in api.get("get/logs/rspamd-history/20") if h["message-id"] == msg["Message-ID"].strip("<>"))
-    step(f"spam filter: {verdict['action']}, score {verdict['score']:.0f}, {', '.join(sorted(verdict['symbols']))}")
-    assert "VIRUS_FOUND" in verdict["symbols"]
+    assert "VIRUS_FOUND" in spam_verdict(api, msg)
     alice.never_gets(msg, 2)
 
 
@@ -35,22 +26,13 @@ def test_own_domain_cannot_be_forged_from_outside(peer, alice, bob):
 def test_password_guessing_gets_banned(api, lab, alice):
     """Guessing passwords blocks the attacker, and only him. Unbanning works"""
     network = f"{lab.attacker}/32"
-    before = api.get("get/fail2ban")
-    settings = {k: before[k] for k in ("ban_time", "ban_time_increment", "max_ban_time", "netban_ipv4", "netban_ipv6",
-                                       "max_attempts", "retry_window", "whitelist", "blacklist", "manage_external")}
-
-    def configure(**changes):
-        attr = {k: str(int(v)) if isinstance(v, bool) else str(v or "") for k, v in {**settings, **changes}.items()}
-        api.post("edit/fail2ban", {"items": ["none"], "attr": attr}, f"max_attempts {attr['max_attempts']}")
-
-    def unban():
-        api.post("edit/fail2ban", {"items": [network], "attr": {"action": "unban"}}, f"unban {network}")
+    bans = Bans(api)
 
     def reachable(ip):
         return port_open(lab.mail, 993, ip)
 
     assert reachable(lab.attacker), "the attacker's address is blocked before the test starts"
-    configure(max_attempts=3)
+    bans.set(max_attempts=3)
     try:
         mail = new_mail(alice.address, OUTSIDE).as_bytes()
         for number in range(8):
@@ -64,12 +46,12 @@ def test_password_guessing_gets_banned(api, lab, alice):
         wait_for("attacker is blocked", lambda: not reachable(lab.attacker), 30)
         assert reachable(lab.client), "the ban also hit another address"
         step("another address can still connect")
-        unban()
+        bans.unban(network)
         wait_for("attacker can connect again", lambda: reachable(lab.attacker), 60)
     finally:
-        configure()
+        bans.restore()
         if not reachable(lab.attacker):
-            unban()
+            bans.unban(network)
 
 
 def test_app_password_is_limited_to_its_protocols(api, lab, alice):

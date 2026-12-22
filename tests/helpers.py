@@ -184,6 +184,47 @@ def new_mail(sender, to, subject="Test", text="Hello from the mailcow test suite
     return msg
 
 
+def virus_mail(sender, to):
+    """A mail with the EICAR test virus, a harmless industry standard"""
+    # In two parts, so that no virus scanner complains about this file
+    eicar = "X5O!P%@AP[4\\PZX54(P^)7CC)7}$" + "EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
+    # The random text is needed: the spam filter remembers the verdict for mail with the same content, and tests would
+    # pass even with the virus scanner switched off
+    msg = new_mail(sender, to, subject="Invoice", text=f"Invoice {uuid.uuid4()}\n")
+    msg.add_attachment(eicar.encode(), maintype="application", subtype="octet-stream", filename="invoice.txt")
+    return msg
+
+
+def spam_verdict(api, msg):
+    """What the spam filter noted about a mail: the names of the rules that matched"""
+    found = next((h for h in api.get("get/logs/rspamd-history/20") if h["message-id"] == msg["Message-ID"].strip("<>")), None)
+    if not found:
+        return []
+    step(f"spam filter: {found['action']}, score {found['score']:.0f}, {', '.join(sorted(found['symbols']))}")
+    return list(found["symbols"])
+
+
+class Bans:
+    """mailcow's ban settings. Changes only what is asked for, restore() puts everything back"""
+
+    def __init__(self, api):
+        self.api = api
+        now = api.get("get/fail2ban")
+        self.before = {k: now[k] for k in ("ban_time", "ban_time_increment", "max_ban_time", "netban_ipv4", "netban_ipv6",
+                                           "max_attempts", "retry_window", "whitelist", "blacklist", "manage_external")}
+
+    def set(self, **changes):
+        attr = {k: str(int(v)) if isinstance(v, bool) else str(v or "") for k, v in {**self.before, **changes}.items()}
+        about = ", ".join(f"{k} {v}" for k, v in changes.items()) or "as before"
+        self.api.post("edit/fail2ban", {"items": ["none"], "attr": attr}, about)
+
+    def restore(self):
+        self.set()
+
+    def unban(self, network):
+        self.api.post("edit/fail2ban", {"items": [network], "attr": {"action": "unban"}}, f"unban {network}")
+
+
 @dataclass
 class Found:
     folder: str

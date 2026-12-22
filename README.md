@@ -28,7 +28,7 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 | **Backup and restore** (slow) | Fill mailcow, back up, delete everything, restore, compare every mail, password, key, filter and calendar entry |
 | **Reboot** (slow) | Mail accepted right before the reboot arrives, the queue survives |
 | **Update** (slow) | mailcow's own `update.sh` from the release to the branch: the same comparison again, and passwords, settings and changed files of the admin are kept |
-| **Self-healing** (slow) | A frozen Dovecot is restarted by the watchdog, seven crashed services come back by themselves |
+| **Self-healing** (slow) | Every container is crashed once, comes back by itself and has to do its job again: ClamAV finds a virus, the ban service bans, the scheduler runs a job. A frozen Dovecot is restarted by the watchdog |
 | **IPv6** (slow) | No open relay over IPv6, with IPv6 turned off and on. Receiving and sending over IPv6 |
 | **Health** | After all other tests: no crashed container, no restart by the watchdog, enough memory, no crash in the logs |
 
