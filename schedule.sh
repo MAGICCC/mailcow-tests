@@ -10,7 +10,10 @@ REPO=${REPO:-MAGICCC/mailcow-tests}
 TZ_NAME=${TZ_NAME:-Europe/Berlin}
 case ${1:-} in
   --now) on_client 'sudo systemctl start --no-block e2e-nightly.service'; echo "Started, see ./schedule.sh --status"; exit ;;
-  --status) on_client 'systemctl list-timers e2e-nightly.timer --no-pager | head -2; echo; tail -n 15 mailcow-tests/results/nightly.log 2>/dev/null || echo "has not run yet"'; exit ;;
+  --status) on_client 'systemctl list-timers e2e-nightly.timer --no-pager | head -2; echo; tail -n 15 mailcow-tests/results/nightly.log 2>/dev/null || echo "has not run yet"
+    if systemctl is-active -q e2e-nightly; then
+      echo; echo "Running right now:"; tail -n 8 "$(ls -td mailcow-tests/results/20*/ | head -1)console.log"
+    fi'; exit ;;
   --remove) on_client 'sudo systemctl disable --now e2e-nightly.timer; sudo rm -f /etc/systemd/system/e2e-nightly.*; sudo systemctl daemon-reload'; exit ;;
 esac
 time=${1:-03:10}
