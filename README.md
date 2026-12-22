@@ -64,6 +64,9 @@ The client VM then tests `staging` and `master` on its own and uploads the repor
   again. `staging` is tested as an update from the current release, `master` as an update from the release before.
 - **Upload:** the VM has its own key. `./schedule.sh` shows it, add it as a deploy key with write access to your
   repository. Until then the reports wait on the VM. `REPO=you/your-fork ./schedule.sh` uses another repository.
+- **Verified commits:** the VM signs its commits. `./schedule.sh` also shows the signing key. Add it to your GitHub account
+  as a *Signing Key*, then GitHub shows them as verified. After each upload the VM asks GitHub whether the commit arrived
+  and its signature is accepted, `./schedule.sh --status` shows the answer.
 - **By hand at the same time:** the nightly run waits until yours is done, and `./run.sh` does not start during a nightly
   run.
 - The VM uses the tests from GitHub, so changes have to be pushed to have an effect at night.

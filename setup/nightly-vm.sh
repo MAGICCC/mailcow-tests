@@ -2,6 +2,7 @@
 # Sets up the nightly run on the client VM, started by schedule.sh. Needs REPO, TIME and TZ_NAME.
 set -euo pipefail
 KEY=~/.ssh/github_mailcow_tests
+SIGNING_KEY=~/.ssh/mailcow_tests_signing
 DIR=~/mailcow-tests
 command -v git >/dev/null || sudo DEBIAN_FRONTEND=noninteractive apt-get -qq install -y git >/dev/null
 
@@ -15,8 +16,19 @@ cd $DIR
 git remote set-url origin "https://github.com/$REPO.git"
 git remote set-url --push origin "git@github.com:$REPO.git"
 git config core.sshCommand "ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes -o UserKnownHostsFile=$HOME/.ssh/github_known_hosts"
-git config user.name 'mailcow-tests nightly run'
-git config user.email 'nightly@mailcow-tests.invalid'
+
+# Signed commits. GitHub shows them as verified if the signing key belongs to the account of the committer, so that is
+# the owner of the repository. The author says that nobody made them by hand.
+[ -f $SIGNING_KEY ] || ssh-keygen -q -t ed25519 -N '' -C 'mailcow-tests commit signing' -f $SIGNING_KEY
+read -r login id < <(curl -fsS "https://api.github.com/repos/$REPO" \
+  | python3 -c 'import json, sys; owner = json.load(sys.stdin)["owner"]; print(owner["login"], owner["id"])')
+git config author.name 'mailcow-tests nightly run'
+git config author.email 'nightly@mailcow-tests.invalid'
+git config committer.name "$login"
+git config committer.email "$id+$login@users.noreply.github.com"
+git config gpg.format ssh
+git config user.signingkey $SIGNING_KEY.pub
+git config commit.gpgsign true
 git pull -q --rebase --autostash
 cp ~/e2e/lab.conf lab.conf
 mkdir -p results
@@ -54,3 +66,7 @@ else
   echo "and tick 'Allow write access':"
   cat $KEY.pub
 fi
+echo
+echo "Commits are signed. For the 'Verified' badge add this key once at https://github.com/settings/ssh/new"
+echo "with the key type 'Signing Key':"
+cat $SIGNING_KEY.pub

@@ -30,7 +30,7 @@ main() {
     fi
     if [ ! -f "results/$id/report.md" ]; then log "$branch: no report, see results/$id"; failed=1; continue; fi
     log "$branch: $(head -1 "results/$id/summary.txt")"
-    ./publish.sh "$id" || { log "$branch: upload failed, trying again next time"; failed=1; }
+    if ./publish.sh "$id"; then check_upload; else log "$branch: upload failed, trying again next time"; failed=1; fi
   done
   find results -mindepth 1 -maxdepth 1 -name '20*' -mtime +30 -exec rm -rf {} +
   exit $failed
@@ -53,8 +53,24 @@ update_suite() {
     git commit -q -m "Reports that were waiting for their upload"
   fi
   if [ -n "$(git log --oneline '@{upstream}..' 2>/dev/null)" ]; then
-    if git push -q; then log "uploaded waiting reports"; else log "cannot upload to GitHub"; fi
+    if git push -q; then log "uploaded waiting reports"; check_upload; else log "cannot upload to GitHub"; fi
   fi
+}
+
+# Asks GitHub whether the commit has arrived and whether its signature is accepted
+check_upload() {
+  local repo commit answer
+  repo=$(git remote get-url origin | sed -E 's#^https://github.com/##; s#\.git$##')
+  commit=$(git rev-parse HEAD)
+  for _ in 1 2 3 4 5; do
+    answer=$(curl -fsS -m 20 "https://api.github.com/repos/$repo/commits/$commit" 2>/dev/null) && break
+    sleep 3
+  done
+  if [ -z "$answer" ]; then log "GitHub does not confirm commit ${commit:0:8}"; return; fi
+  log "GitHub confirms commit ${commit:0:8}, signature: $(python3 -c '
+import json, sys
+check = json.load(sys.stdin)["commit"]["verification"]
+print("verified" if check["verified"] else "not verified (%s), see ./schedule.sh" % check["reason"])' <<<"$answer")"
 }
 
 # A run started by hand has the VMs to itself, for up to 3 hours
