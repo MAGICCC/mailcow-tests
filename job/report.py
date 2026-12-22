@@ -108,7 +108,7 @@ def write_report(out, started, slow, version, base):
     if base["commit"] and base["commit"] != version["commit"]:
         md.append(f"| **Updated from** | {base['tag'] or base['branch']}, {commit(base)} |")
     md += [f"| **Run** | {meta['date']} UTC, took {duration(took)}"
-           f"{', with backup, restore, reboot and update' if meta['slow'] else ''} |", "",
+           f"{', with backup, restore, reboot and update' if 'Reboot' in groups else ''} |", "",
            "| Area | Result | Time |", "|---|---|---:|"]
     for name, items in groups.items():
         c = count(items)
@@ -161,8 +161,9 @@ def read_meta(path):
 def table(metas, folder=""):
     rows = ["| | Run (UTC) | Version | Result | Time |", "|---|---|---|---|---:|"]
     for m in metas:
+        commit = f"[`{m['commit'][:8]}`]({REPO}/commit/{m['commit']})" if m["commit"] else "(not installed)"
         rows.append(f"| {'❌' if m['counts'].get('failed') else '✅'} | [{m['date']}]({folder}{m['file']}) | "
-                    f"{m['branch']} [`{m['commit'][:8]}`]({REPO}/commit/{m['commit']}) | {words(m['counts'])}"
+                    f"{m['branch']} {commit} | {words(m['counts'])}"
                     f"{' (full run)' if m['slow'] else ''} | {duration(m['took'])} |")
     return "\n".join(rows)
 

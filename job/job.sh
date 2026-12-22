@@ -58,7 +58,7 @@ if [ "$prepare" != no ]; then
   fi
 fi
 [ $ok = no ] || copy_api_key
-full=$slow; [ $ok = yes ] || slow=no
+started_ok=$ok full=$slow; [ $ok = yes ] || slow=no
 
 if [ "$slow" = yes ]; then
   base=$(version) target=${branch:-staging}
@@ -97,7 +97,8 @@ else
 fi
 
 mailcow bash e2e/job/logs.sh "$started" > "$out/mailcow.log" 2>&1
-installed=$(version); installed=${installed:-${branch:-master}}
+# without an installation the report names what should have been tested, and the branch is tried again next night
+if [ $started_ok = yes ]; then installed=$(version); else installed=${branch:-master}; fi
 python3 job/report.py "$out" "$started" "$full" "$installed" "$base" >> "$out/pytest.log" 2>&1 || say "the report failed, see pytest.log"
 say ""; cat "$out/summary.txt" >> "$E2E_CONSOLE"
 # the images of the version before the update, they would fill the disk over time
