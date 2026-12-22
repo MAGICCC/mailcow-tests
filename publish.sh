@@ -13,6 +13,7 @@ if [ ! -d .git ]; then  # this folder was not cloned from GitHub: connect it, yo
   git fetch -q origin master
   git reset -q origin/master
   git branch -q --set-upstream-to=origin/master
+  git checkout -q origin/master -- reports README.md  # the reports that are already online
 fi
 git pull -q --rebase --autostash
 mkdir -p reports
