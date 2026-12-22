@@ -6,7 +6,10 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 ## Latest results
 
 <!-- latest -->
-No reports yet.
+| | Run (UTC) | Version | Result | Time |
+|---|---|---|---|---:|
+| ✅ | [2026-12-22 20:29](reports/2026-12-22-202955-staging.md) | staging [`34c581c0`](https://github.com/mailcow/mailcow-dockerized/commit/34c581c05c8b549b4d58b779e42f86d74bd0c5c6) | 54 passed, 1 known bug | 2 min |
+| ✅ | [2026-12-22 20:11](reports/2026-12-22-2011-staging.md) | staging [`34c581c0`](https://github.com/mailcow/mailcow-dockerized/commit/34c581c05c8b549b4d58b779e42f86d74bd0c5c6) | 83 passed, 2 known bugs (full run) | 12 min |
 <!-- /latest -->
 
 [All reports](reports/README.md). Every report shows each test step by step.
