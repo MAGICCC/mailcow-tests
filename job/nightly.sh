@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
-# Tests staging and master if they have changed, and uploads the reports. Runs on the client VM every night,
-# see schedule.sh. Every branch gets a full run, starting with a deleted and newly installed mailcow.
-# usage: nightly.sh [--force] [branch...]      (default: staging master; --force also tests what has not changed)
+# Tests staging and master and uploads the reports. Runs on the client VM every night, see schedule.sh.
+# Every branch gets a full run, starting with a deleted and newly installed mailcow.
+# usage: nightly.sh [--only-changed] [branch...]      (default: staging master)
+#   --only-changed   skip a branch if there is a report of a full run for its newest commit
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 MAILCOW_REPO=https://github.com/mailcow/mailcow-dockerized
 log() { echo "$(date -u '+%F %T') $*"; }
 
 main() {
-  local force=no branch commit base id failed=0
-  if [ "${1:-}" = --force ]; then force=yes; shift; fi
+  local only_changed=no branch commit base id failed=0
+  if [ "${1:-}" = --only-changed ]; then only_changed=yes; shift; fi
   [ $# -gt 0 ] || set -- staging master
   update_suite
   for branch in "$@"; do
     commit=$(git ls-remote "$MAILCOW_REPO" "refs/heads/$branch" | cut -f1)
     if [ -z "$commit" ]; then log "$branch: cannot read it from GitHub"; failed=1; continue; fi
-    if [ $force = no ] && python3 job/report.py --tested reports "$branch" "$commit"; then
+    if [ $only_changed = yes ] && python3 job/report.py --tested reports "$branch" "$commit"; then
       log "$branch: no change since the last test (${commit:0:8}), skipped"
       continue
     fi

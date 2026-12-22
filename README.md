@@ -52,6 +52,7 @@ are included only for failed tests.
 ```bash
 ./schedule.sh              # every night at 03:10
 ./schedule.sh 04:30        # another time
+./schedule.sh --only-changed   # skip branches that have not changed since their last test
 ./schedule.sh --status     # next start and what happened last
 ./schedule.sh --now        # start it right away
 ./schedule.sh --remove     # stop doing it
@@ -59,7 +60,8 @@ are included only for failed tests.
 
 The client VM then tests `staging` and `master` on its own and uploads the reports, your PC can be off.
 
-- **Unchanged branches are skipped:** if there already is a report of a full run for the newest commit.
+- **Always a full run of both branches,** with backup, restore, reboot and update. It takes about 25 minutes. With
+  `--only-changed` a branch is skipped if there already is a report of a full run for its newest commit.
 - **Every run starts from scratch:** mailcow is deleted with all its data, the server restarts, and mailcow is installed
   again. `staging` is tested as an update from the current release, `master` as an update from the release before.
 - **Upload:** the VM has its own key. `./schedule.sh` shows it, add it as a deploy key with write access to your
