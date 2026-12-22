@@ -1,4 +1,6 @@
 """Attacks and limits: viruses, password guessing, and accounts that must not do more than they are allowed to."""
+import secrets
+
 import pytest
 
 from conftest import new_password
@@ -7,14 +9,19 @@ from helpers import Api, WebLogin, new_mail, port_open, smtp_send, step, wait_fo
 OUTSIDE = "paula@peer.test"
 
 
-def test_virus_is_refused(peer, alice):
-    """A mail with the EICAR test virus is refused"""
+def test_virus_is_refused(api, peer, alice):
+    """A mail with the EICAR test virus is refused, and because of the virus"""
     # In two parts, so that no virus scanner complains about this file. The "virus" is a harmless industry standard.
     eicar = "X5O!P%@AP[4\\PZX54(P^)7CC)7}$" + "EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
-    msg = new_mail(OUTSIDE, alice.address, subject="Invoice")
-    msg.add_attachment(eicar.encode(), maintype="application", subtype="octet-stream", filename="invoice.com")
+    # The random text is needed: the spam filter remembers the verdict for mail with the same content, and the test
+    # would pass even with the virus scanner switched off.
+    msg = new_mail(OUTSIDE, alice.address, subject="Invoice", text=f"Invoice {secrets.token_hex(8)}\n")
+    msg.add_attachment(eicar.encode(), maintype="application", subtype="octet-stream", filename="invoice.txt")
     reply = peer.send(msg, alice.address)
     assert 500 <= reply.code < 600, reply
+    verdict = next(h for h in api.get("get/logs/rspamd-history/20") if h["message-id"] == msg["Message-ID"].strip("<>"))
+    step(f"spam filter: {verdict['action']}, score {verdict['score']:.0f}, {', '.join(sorted(verdict['symbols']))}")
+    assert "VIRUS_FOUND" in verdict["symbols"]
     alice.never_gets(msg, 2)
 
 

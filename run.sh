@@ -34,7 +34,10 @@ else
   if on_client 'systemctl is-active -q e2e-job'; then
     echo "A run is still going. Show it with ./run.sh --attach" >&2; exit 1
   fi
-  id=$(date +%Y-%m-%d-%H%M)-$(tr / - <<<"${branch:-$([ $slow = yes ] && echo staging || echo test)}")
+  label=$branch
+  [ -n "$label" ] || [ $slow = no ] || label=staging
+  [ -n "$label" ] || [ $prepare = yes ] || label=$(on_mailcow 'sudo cat /root/e2e-branch')
+  id=$(date -u +%Y-%m-%d-%H%M%S)-$(tr / - <<<"${label:-release}")
   if [ $prepare = yes ]; then
     echo "Reset to snapshot '$SNAPSHOT'"
     lab rollback "$MAILCOW_VMID" "$SNAPSHOT"
@@ -51,7 +54,7 @@ fi
 on_client "pid=\$(systemctl show -p MainPID --value e2e-job); f=e2e/results/$id/console.log
   if [ \"\${pid:-0}\" != 0 ]; then tail -n +1 -f --pid=\$pid \$f; else cat \$f; fi"
 mkdir -p results
-on_client "tar c -C e2e/results $id" | tar x -C results
+on_client "tar c -C e2e/results $id" | tar xm --overwrite -C results
 echo "Report: results/$id/report.md"
 [ $publish = no ] || ./publish.sh "$id"
 grep -q '^OK' "results/$id/summary.txt"

@@ -67,14 +67,15 @@ def server_log(path, test):
     """mailcow's log lines from the time of a failed test, without the noise"""
     def stamp(seconds):
         return datetime.fromtimestamp(seconds, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
-    first, last, found = stamp(test["start"] - 1), stamp(test["end"] + 2), []
+    first, last, found = stamp(test["start"] - 1), stamp(test["end"] + 1), []
     if path.exists():
         for line in path.open(errors="replace"):
             match = re.match(r"(\S+?)-mailcow-1\s*\|\s*(\d{4}-\S{14})\S*\s(.*)", line)
             if match and first <= match[2] <= last and re.search(
-                    r"reject|error|warning|fail|denied|status=|rspamd_task_write_log|ban", match[3], re.I):
+                    r"reject|error|warning|fail|denied|status=|rspamd_task_write_log|ban", match[3], re.I) \
+                    and not re.search(r"RCPT RESOLVER|NOTIFY: pushover|User auth for user", match[3]):
                 found.append(f"{match[2][11:]} {match[1]}: {match[3][:300]}")
-    return found[-25:]
+    return sorted(found)[-25:]
 
 
 def version_of(text):
@@ -123,7 +124,7 @@ def write_report(out, started, slow, version, base):
     if bugs:
         md += ["", "## Known bugs in mailcow", ""]
         for t in bugs:
-            md.append(f"- {ICONS[t['outcome']]} **{t['title']}**: {t['bug']}"
+            md.append(f"- {ICONS[t['outcome']]} **{html.escape(t['title'])}**: {html.escape(t['bug'], quote=False)}"
                       + (". **Fixed in this version**" if t["outcome"] == "fixed" else ""))
     md += ["", "## All tests", "", "Open a test to see what it did, step by step."]
     for name, items in groups.items():
@@ -145,7 +146,8 @@ def write_report(out, started, slow, version, base):
 
 
 def steps(test):
-    return block([f"{t:6.1f} s  {text}" for t, text in test["steps"]] or ["no steps noted"])
+    noise = re.compile(r"^\s*(Image|Container|Volume|Network) ")  # progress of docker compose
+    return block([f"{t:6.1f} s  {text}" for t, text in test["steps"] if not noise.match(text)] or ["no steps noted"])
 
 
 def read_meta(path):

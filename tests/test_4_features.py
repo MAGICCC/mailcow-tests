@@ -98,16 +98,18 @@ def test_blocked_sender(peer, spam_settings):
     assert box.wait(msg).folder == "INBOX"
 
 
-def test_allowed_sender(lab, peer, alice, spam_settings):
+def test_allowed_sender(lab, peer, spam_settings):
     """Mail from an allowed sender arrives although it looks like spam
 
     The allow list must not help somebody who forges that sender."""
     def looks_like_spam(box):
-        # two header rules of mailcow, 14 points together
-        msg = new_mail("partner@peer.test", box.address, Thread_Topic="Abc De !", X_Mailing="nur-1-click")
+        # Two header rules of mailcow, 14 points together: turned away at first (greylisting). mailcow lets mail with
+        # the same text or the same sender and recipient pass later, so both have to be new in every run.
+        msg = new_mail("partner@peer.test", box.address, text=f"Offer {secrets.token_hex(8)}\n",
+                       Thread_Topic="Abc De !", X_Mailing="nur-1-click")
         return msg, peer.send(msg, box.address)
-    box = spam_settings[1]
-    assert looks_like_spam(alice)[1].code >= 400
+    other, box = spam_settings[0], spam_settings[1]
+    assert looks_like_spam(other)[1].code >= 400
     msg, reply = looks_like_spam(box)
     assert reply.code == 250, reply
     assert box.wait(msg).folder == "INBOX"
