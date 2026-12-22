@@ -23,7 +23,7 @@ main() {
     id=$(date -u +%Y-%m-%d-%H%M%S)-${branch//\//-}
     wait_for_other_run
     log "$branch: testing ${commit:0:8}, update from $base"
-    copy_to_mailcow || { log "$branch: the mailcow VM does not answer"; failed=1; continue; }
+    wait_for_mailcow && copy_to_mailcow || { log "$branch: the mailcow VM does not answer"; failed=1; continue; }
     if ! sudo systemd-run -q --wait --unit=e2e-job --collect --uid="$(id -un)" -E HOME="$HOME" -E E2E_BASE="$base" \
         bash "$PWD/job/job.sh" "$id" fresh "$branch" yes no; then
       log "$branch: the run was stopped"
@@ -78,10 +78,21 @@ for line in sys.stdin:
 print(max(name for name, commit in tags.items() if commit != sys.argv[1]))' "$1"
 }
 
-copy_to_mailcow() {
+on_mailcow() {
   . ./lab.conf
-  tar c --exclude=__pycache__ lab.conf setup job | ssh -i ~/.ssh/e2e -o UserKnownHostsFile=~/.ssh/e2e_known_hosts \
-    -o BatchMode=yes -o ConnectTimeout=20 "claude@$MAILCOW_IP" 'mkdir -p e2e && tar x -C e2e'
+  ssh -i ~/.ssh/e2e -o UserKnownHostsFile=~/.ssh/e2e_known_hosts -o BatchMode=yes -o ConnectTimeout=20 \
+    "claude@$MAILCOW_IP" "$@"
+}
+# After a restart of the whole host both VMs start at the same time, so the other one gets 10 minutes
+wait_for_mailcow() {
+  local end=$((SECONDS + 600))
+  until on_mailcow true 2>/dev/null; do
+    [ $SECONDS -lt $end ] || return 1
+    sleep 10
+  done
+}
+copy_to_mailcow() {
+  tar c --exclude=__pycache__ lab.conf setup job | on_mailcow 'mkdir -p e2e && tar x -C e2e'
 }
 
 # all of it is read before it starts, because update_suite can replace this file
