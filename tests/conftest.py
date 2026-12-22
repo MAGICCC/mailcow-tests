@@ -30,6 +30,7 @@ def lab():
     conf = read_conf(Path(__file__).parent.parent / "lab.conf")
     return SimpleNamespace(web=conf["MAILCOW_IP"], mail=conf["MAILCOW_TUN"], client=conf["CLIENT_TUN"],
                            stranger=conf["STRANGER_TUN"], attacker=conf["ATTACKER_TUN"],
+                           mail6=conf["MAILCOW_TUN6"], client6=conf["CLIENT_TUN6"], stranger6=conf["STRANGER_TUN6"],
                            api_key=read_conf(Path.home() / "e2e.env")["API_KEY"], home=Path.home())
 
 
@@ -108,7 +109,7 @@ def peer(lab):
 # --- recorder: one line of JSON per test in $E2E_RESULTS, one readable line in $E2E_CONSOLE ---
 
 GROUPS = {"test_1_smoke": "Installation", "test_2_mailflow": "Mail flow", "test_3_security": "Security",
-          "test_4_features": "Mail features"}
+          "test_4_features": "Mail features", "test_9_health": "Health"}
 MARKS = {"passed": "✓", "failed": "✗", "known bug": "!", "fixed": "✓", "skipped": "-"}
 
 

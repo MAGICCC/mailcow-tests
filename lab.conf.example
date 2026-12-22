@@ -19,3 +19,7 @@ STRANGER_TUN=203.0.113.66
 # range that nobody uses (192.88.99.0/24, RFC 7526). It also exists only inside the tunnel.
 ATTACKER_TUN=192.88.99.66
 MAILCOW_TUN2=192.88.99.10
+# The same for IPv6, from the documentation range (RFC 3849)
+MAILCOW_TUN6=2001:db8:e2e::10
+CLIENT_TUN6=2001:db8:e2e::20
+STRANGER_TUN6=2001:db8:e2e::66

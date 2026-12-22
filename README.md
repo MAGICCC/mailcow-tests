@@ -25,7 +25,10 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 | **Mail features** | Filters, forwarding, out-of-office, block and allow lists, spam limit per mailbox, quarantine, catch-all, alias domains, temporary aliases, BCC, footers, sending limits, forced TLS, relay hosts, disabled mailboxes |
 | **Backup and restore** (slow) | Fill mailcow, back up, delete everything, restore, compare every mail, password, key, filter and calendar entry |
 | **Reboot** (slow) | Mail accepted right before the reboot arrives, the queue survives |
-| **Update** (slow) | The same comparison after updating from the release to the branch |
+| **Update** (slow) | mailcow's own `update.sh` from the release to the branch: the same comparison again, and passwords, settings and changed files of the admin are kept |
+| **Self-healing** (slow) | A frozen Dovecot is restarted by the watchdog, seven crashed services come back by themselves |
+| **IPv6** (slow) | No open relay over IPv6, with IPv6 turned off and on. Receiving and sending over IPv6 |
+| **Health** | After all other tests: no crashed container, no restart by the watchdog, enough memory, no crash in the logs |
 
 ## Run
 
@@ -94,6 +97,9 @@ the client 2 GB and 16 GB.
   sender. The client answers DNS for the test domains. Nothing leaves your network except downloads and blocklist lookups.
 - **Differences from a normal mailcow:** `unbound.conf` sends the test domains to the client and skips the Spamhaus lookup
   for the tunnel, and rspamd's `mx_check.conf` accepts the test sender. Both are written by `setup/mailcow-vm.sh`.
+- **IPv6:** mailcow runs with IPv6 turned off, except for the IPv6 tests. While it is on, only the test client can connect
+  over IPv6, even if the VM has a public address. Docker's proxy is off (`"userland-proxy": false`). mailcow recommends
+  that when IPv6 is turned off, because it is an open relay over IPv6 otherwise.
 - **Certificates** are self-signed, so the tests check the TLS version but not the certificate.
 - **Admin login:** user `admin`, the password is in `/root/mailcow-admin.txt` on the mailcow VM.
 

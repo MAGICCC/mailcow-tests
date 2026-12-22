@@ -8,8 +8,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 id=$1 prepare=$2 branch=$3 slow=$4 verbose=$5; shift 5
 out=$PWD/results/$id
 mkdir -p "$out"
-export E2E_RESULTS=$out/tests.jsonl E2E_CONSOLE=$out/console.log E2E_VERBOSE=$verbose
 started=$(date -u +%Y-%m-%dT%H:%M:%SZ) base=''
+export E2E_RESULTS=$out/tests.jsonl E2E_CONSOLE=$out/console.log E2E_VERBOSE=$verbose E2E_STARTED=$started
 
 say() { echo "$*" >> "$E2E_CONSOLE"; }
 mailcow() { ssh -i ~/.ssh/e2e -o UserKnownHostsFile=~/.ssh/e2e_known_hosts -o BatchMode=yes -o ConnectTimeout=5 "claude@$MAILCOW_IP" sudo "$@"; }
@@ -42,6 +42,9 @@ reboot_vm() {
 reboot_mailcow() { reboot_vm && mailcow bash e2e/setup/wait-ready.sh && echo "all containers started by themselves"; }
 fresh() { mailcow bash e2e/job/data.sh remove && reboot_vm; }
 copy_api_key() { (umask 077; mailcow grep ^API_KEY= /opt/mailcow-dockerized/mailcow.conf > ~/e2e.env); }
+
+# tunnel, DNS and packages of this VM, in case they have changed with a new version of the tests
+sudo bash setup/client-vm.sh >> "$out/client.log" 2>&1 || say "setting up the client VM failed, see client.log"
 
 ok=yes
 if [ "$prepare" != no ]; then
@@ -80,8 +83,8 @@ if [ "$slow" = yes ]; then
       && tests "$g" tests/slow/test_5_after_reboot.py tests/slow/test_3_check.py
     say ""; say "Update to $target"
     g="Update to $target"
-    if action "$g" "Update from ${E2E_BASE:-the release} to $target" mailcow bash e2e/setup/mailcow-vm.sh "$target"; then
-      tests "$g" tests/slow/test_3_check.py
+    if action "$g" "Update from ${E2E_BASE:-the release} to $target" mailcow bash e2e/job/update.sh "$target"; then
+      tests "$g" tests/slow/test_3_check.py tests/slow/test_6_after_update.py
     else
       ok=no
     fi
@@ -92,6 +95,15 @@ say ""
 if [ $ok = yes ]; then
   say "Tests"
   tests "" tests --ignore=tests/slow "$@"
+  if [ "$slow" = yes ]; then
+    say ""; say "Self-healing"
+    tests "Self-healing" tests/slow/test_7_self_healing.py
+    say ""; say "IPv6"
+    g=IPv6
+    tests "$g" tests/slow/test_8_ipv6_off.py
+    if action "$g" "Turn on IPv6" mailcow bash e2e/job/ipv6.sh on; then tests "$g" tests/slow/test_9_ipv6_on.py; fi
+    action "$g" "Turn off IPv6 again" mailcow bash e2e/job/ipv6.sh off
+  fi
 else
   say "mailcow is not running, so the other tests are left out"
 fi

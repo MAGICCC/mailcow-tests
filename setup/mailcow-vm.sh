@@ -18,7 +18,7 @@ fi
 touch /root/e2e-test-vm   # job/data.sh only deletes data on servers with this file
 
 step "tunnel to the client VM"
-install_tunnel "$MAILCOW_IP" "$CLIENT_IP" "$MAILCOW_TUN" "$MAILCOW_TUN2"   # the second one is for the way back to the attacker
+install_tunnel "$MAILCOW_IP" "$CLIENT_IP" "$MAILCOW_TUN" "$MAILCOW_TUN6" "$MAILCOW_TUN2"   # the last one is for the way back to the attacker
 
 if ! command -v docker >/dev/null; then
   step "packages and Docker"
@@ -58,7 +58,7 @@ if [ ! -f mailcow.conf ]; then
   step "generate_config.sh (${BRANCH:-master})"
   git fetch -q origin "${BRANCH:-master}"
   git checkout -q -B e2e FETCH_HEAD
-  echo "${BRANCH:-master}" > /root/e2e-branch
+  echo "${BRANCH:-master}" > /root/e2e-branch; rm -f /root/e2e-commit
   git branch -q --set-upstream-to=origin/master e2e   # generate_config.sh --dev wants one
   MAILCOW_HOSTNAME=mail.cow.test MAILCOW_TZ=Etc/UTC SKIP_CLAMD=n ENABLE_IPV6=false \
     ./generate_config.sh --dev </dev/null >/root/generate_config.log 2>&1
@@ -72,7 +72,7 @@ if [ -n "$BRANCH" ]; then
     step "switch to $BRANCH"
     docker compose down 2>&1 | tail -1   # with the old compose file, data stays in the volumes
     git checkout -q -f -B e2e FETCH_HEAD
-    echo "$BRANCH" > /root/e2e-branch
+    echo "$BRANCH" > /root/e2e-branch; rm -f /root/e2e-commit
   fi
 fi
 grep -q '^API_KEY=.' mailcow.conf || { echo "API_KEY is missing in mailcow.conf" >&2; exit 1; }
@@ -88,11 +88,17 @@ server:
   domain-insecure: "113.0.203.in-addr.arpa."
   # Spamhaus lists the documentation addresses, for the tests they are ordinary ones
   local-zone: "113.0.203.zen.spamhaus.org." static
+  local-zone: "8.b.d.0.1.0.0.2.ip6.arpa." nodefault
+  domain-insecure: "8.b.d.0.1.0.0.2.ip6.arpa."
+  local-zone: "e.2.e.0.8.b.d.0.1.0.0.2.zen.spamhaus.org." static
 forward-zone:
   name: "test."
   forward-addr: $CLIENT_TUN
 forward-zone:
   name: "113.0.203.in-addr.arpa."
+  forward-addr: $CLIENT_TUN
+forward-zone:
+  name: "e.2.e.0.8.b.d.0.1.0.0.2.ip6.arpa."
   forward-addr: $CLIENT_TUN
 UNBOUND
 

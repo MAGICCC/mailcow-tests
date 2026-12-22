@@ -165,7 +165,7 @@ def smtp_send(host, port, sender, to, raw, login=None, source=None, helo=None, s
         reply = Reply(e.smtp_code, e.smtp_error)
     if isinstance(reply.text, bytes):
         reply.text = reply.text.decode(errors="replace")
-    step(f"SMTP port {port}{f' as {login[0]}' if login else ''}{'' if starttls else ' without TLS'}: "
+    step(f"SMTP{' over IPv6' if ':' in host else ''} port {port}{f' as {login[0]}' if login else ''}{'' if starttls else ' without TLS'}: "
          f"{sender} -> {', '.join(to)} ({len(raw) / 1024:.0f} kB): {reply.code} {reply.text}")
     return reply
 
@@ -313,12 +313,12 @@ class Peer(MailServer):
         self.mailcow = mailcow
         self.key = (home / "dkim.key").read_bytes()
 
-    def send(self, msg, to, sender=None, sign=True, source=None, helo="mx.peer.test", starttls=True):
+    def send(self, msg, to, sender=None, sign=True, source=None, helo="mx.peer.test", starttls=True, host=None):
         raw = msg.as_bytes(policy=policy.SMTP)
         if sign:
             raw = dkim.sign(raw, b"e2e", b"peer.test", self.key,
                             include_headers=[b"From", b"To", b"Subject", b"Date", b"Message-ID"]) + raw
-        return smtp_send(self.mailcow, 25, sender or msg["From"], to, raw, source=source or self.ip, helo=helo,
+        return smtp_send(host or self.mailcow, 25, sender or msg["From"], to, raw, source=source or self.ip, helo=helo,
                          starttls=starttls)
 
 
