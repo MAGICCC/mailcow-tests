@@ -1,0 +1,87 @@
+# mailcow-tests
+
+End-to-end tests for [mailcow: dockerized](https://github.com/mailcow/mailcow-dockerized). They send real mail through a
+real mailcow and check what arrives, on a release, a branch or a pull request.
+
+## Latest results
+
+<!-- latest -->
+No reports yet.
+<!-- /latest -->
+
+[All reports](reports/README.md). Every report shows each test step by step.
+
+## What is tested
+
+| Area | Tests |
+|---|---|
+| **Installation** | All containers run, TLS on every port, web interface, API |
+| **Mail flow** | Receiving with SPF, DKIM and DMARC, sending with TLS and DKIM, aliases, attachments, umlauts, POP3, calendar login, full mailbox, open relay, forged senders, spam |
+| **Security** | Viruses, forged colleagues, password guessing and unbanning, app passwords, read-only API key, limits of domain admins |
+| **Mail features** | Filters, forwarding, out-of-office, block and allow lists, spam limit per mailbox, quarantine, catch-all, alias domains, temporary aliases, BCC, footers, sending limits, forced TLS, relay hosts, disabled mailboxes |
+| **Backup and restore** (slow) | Fill mailcow, back up, delete everything, restore, compare every mail, password, key, filter and calendar entry |
+| **Reboot** (slow) | Mail accepted right before the reboot arrives, the queue survives |
+| **Update** (slow) | The same comparison after updating from the release to the branch |
+
+## Run
+
+```bash
+./run.sh                              # all quick tests against what is installed
+./run.sh --reset                      # first go back to the clean snapshot
+./run.sh --branch staging             # clean snapshot, then switch mailcow to a branch or tag
+./run.sh --branch pull/1234/head      # the same for a pull request
+./run.sh --slow --branch staging      # also backup, restore, reboot and update
+./run.sh -v                           # show every step
+./run.sh -k quota                     # only tests with "quota" in the name
+./run.sh --publish                    # upload the report afterwards
+```
+
+The tests run on the client VM. If your connection breaks, they go on, and `./run.sh --attach` shows them again. The exit
+code is 0 only if everything passed.
+
+After a run, `results/<run>/` has the report, the full pytest log and mailcow's own logs. Only the report is uploaded, by
+`--publish` or later with `./publish.sh`. Passwords, keys and private addresses are blanked in it. mailcow's own log lines
+are included only for failed tests.
+
+## Set up
+
+You need two Debian 13 VMs that can reach each other, real VMs and not containers. mailcow gets 8 GB RAM and 40 GB disk,
+the client 2 GB and 16 GB.
+
+1. Copy `lab.conf.example` to `lab.conf` and enter the addresses.
+2. Set `LAB` in it to a script that manages your VMs. It needs these commands, for example on top of the Proxmox API:
+
+   | Command | Does |
+   |---|---|
+   | `list` | one line per VM, starting with its ID and a tab |
+   | `create ID NAME IP CORES RAM_MB DISK_GB` | creates and starts a VM with the user `claude`, who may use `sudo` |
+   | `ssh IP [COMMAND]` | runs a command as that user, input and output are passed through |
+   | `start ID`, `snapshot ID NAME`, `rollback ID NAME` | what the names say |
+3. Run `./setup.sh`. It installs mailcow and the client and takes the snapshot.
+
+## Good to know
+
+- **Only for a test server.** The quick tests delete and create domains that end in `.test`. The slow tests delete all data.
+- **How the VMs talk:** through a tunnel with addresses that do not exist on the internet, so mailcow sees an outside
+  sender. The client answers DNS for the test domains. Nothing leaves your network except downloads and blocklist lookups.
+- **Differences from a normal mailcow:** `unbound.conf` sends the test domains to the client and skips the Spamhaus lookup
+  for the tunnel, and rspamd's `mx_check.conf` accepts the test sender. Both are written by `setup/mailcow-vm.sh`.
+- **Certificates** are self-signed, so the tests check the TLS version but not the certificate.
+- **Admin login:** user `admin`, the password is in `/root/mailcow-admin.txt` on the mailcow VM.
+
+## Add a test
+
+Write a function in one of the `tests/test_*.py` files. The first line of its docstring is the title in the report. The
+helpers in `tests/helpers.py` note every step by themselves, `step("...")` adds your own.
+
+```python
+def test_two_recipients(peer, alice, bob):
+    """One mail to two mailboxes arrives in both"""
+    msg = new_mail("paula@peer.test", [alice.address, bob.address])
+    assert peer.send(msg, [alice.address, bob.address]).code == 250
+    alice.wait(msg)
+    bob.wait(msg)
+```
+
+A test that fails because of a bug in mailcow gets `@pytest.mark.known_bug("what is wrong")`. It then does not fail the
+run, and the report says so when the bug is fixed.

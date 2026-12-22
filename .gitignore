@@ -1,0 +1,4 @@
+lab.conf
+results/
+__pycache__/
+.snapshot-taken

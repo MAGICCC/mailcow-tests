@@ -1,0 +1,21 @@
+# Copy this file to lab.conf and enter the addresses of your two test VMs. lab.conf is not uploaded to GitHub.
+MAILCOW_VMID=101
+MAILCOW_IP=192.0.2.10
+CLIENT_VMID=102
+CLIENT_IP=192.0.2.11
+# Snapshot of the freshly installed mailcow, see run.sh --reset
+SNAPSHOT=clean
+# Helper script that creates VMs and logs in to them, see README.md
+LAB=../lab.sh
+
+# --- Inside the tunnel between both VMs. No need to change anything below. ---
+# Documentation addresses (RFC 5737), never routed on the LAN or the internet. Mail between the VMs uses them, so that
+# mailcow sees an outside sender and not a private address.
+MAILCOW_TUN=203.0.113.10
+CLIENT_TUN=203.0.113.20
+# Second client address: a sender without any SPF permission
+STRANGER_TUN=203.0.113.66
+# Attacker for the ban test. mailcow never bans private or documentation addresses, so this one is from a retired
+# range that nobody uses (192.88.99.0/24, RFC 7526). It also exists only inside the tunnel.
+ATTACKER_TUN=192.88.99.66
+MAILCOW_TUN2=192.88.99.10

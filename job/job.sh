@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# One test run with all its stages. Runs on the client VM as a service, so it goes on if the connection to your PC breaks.
+# Started by run.sh: job.sh ID PREPARE(yes/no) BRANCH SLOW(yes/no) VERBOSE(yes/no) [pytest arguments...]
+set -uo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
+. ./lab.conf
+id=$1 prepare=$2 branch=$3 slow=$4 verbose=$5; shift 5
+out=$PWD/results/$id
+mkdir -p "$out"
+export E2E_RESULTS=$out/tests.jsonl E2E_CONSOLE=$out/console.log E2E_VERBOSE=$verbose
+started=$(date -u +%Y-%m-%dT%H:%M:%SZ) base=''
+
+say() { echo "$*" >> "$E2E_CONSOLE"; }
+mailcow() { ssh -i ~/.ssh/e2e -o UserKnownHostsFile=~/.ssh/e2e_known_hosts -o BatchMode=yes -o ConnectTimeout=5 "claude@$MAILCOW_IP" sudo "$@"; }
+version() { mailcow bash e2e/job/version.sh; }
+
+# action GROUP TITLE COMMAND...: a step that is not a pytest test, but shows up in the report like one
+action() {
+  local group=$1 title=$2 start log code=0; shift 2
+  start=$(date +%s.%N) log=$(mktemp)
+  "$@" > "$log" 2>&1 || code=$?
+  python3 job/record.py "$group" "$title" "$start" "$code" "$log"
+  rm -f "$log"
+  return $code
+}
+tests() {  # tests GROUP(empty: by file) FILES AND ARGUMENTS...
+  local group=$1; shift
+  E2E_STAGE=$group python3 -m pytest -q --tb=long -W ignore -p no:cacheprovider "$@" >> "$out/pytest.log" 2>&1
+}
+reboot_mailcow() {
+  local before after
+  before=$(mailcow cat /proc/sys/kernel/random/boot_id)
+  mailcow systemctl reboot || true
+  for _ in $(seq 1 90); do
+    sleep 2
+    after=$(mailcow cat /proc/sys/kernel/random/boot_id 2>/dev/null) && [ "$after" != "$before" ] && break
+  done
+  [ -n "$after" ] && [ "$after" != "$before" ] || { echo "the VM did not come back"; return 1; }
+  echo "VM is back, containers start by themselves"
+  mailcow bash e2e/setup/wait-ready.sh
+}
+
+if [ "$prepare" = yes ]; then
+  first=$branch; [ "$slow" = yes ] && first=   # the long tests begin with the release and update later
+  say "Start mailcow${first:+ ($first)}"
+  action "Installation" "Start mailcow${first:+ and switch to $first}" mailcow bash e2e/setup/mailcow-vm.sh $first || slow=no
+fi
+
+if [ "$slow" = yes ]; then
+  base=$(version) target=${branch:-staging}
+  say ""; say "Backup and restore"
+  g="Backup and restore"
+  tests "$g" tests/slow/test_1_fill.py \
+    && action "$g" "Create a full backup" mailcow bash e2e/job/data.sh backup \
+    && action "$g" "Delete all data and start an empty mailcow" mailcow bash e2e/job/data.sh wipe \
+    && tests "$g" tests/slow/test_2_wiped.py \
+    && action "$g" "Restore the backup" mailcow bash e2e/job/data.sh restore \
+    && tests "$g" tests/slow/test_3_check.py
+  restored=$?
+  say ""; say "Reboot"
+  g="Reboot"
+  # without the restored data the next tests need new data
+  if [ $restored = 0 ] || tests "$g" tests/slow/test_1_fill.py; then
+    tests "$g" tests/slow/test_4_before_reboot.py
+    action "$g" "Reboot the server" reboot_mailcow \
+      && tests "$g" tests/slow/test_5_after_reboot.py tests/slow/test_3_check.py
+    say ""; say "Update to $target"
+    g="Update to $target"
+    action "$g" "Switch from the release to $target" mailcow bash e2e/setup/mailcow-vm.sh "$target" \
+      && tests "$g" tests/slow/test_3_check.py
+  fi
+fi
+
+say ""; say "Tests"
+tests "" tests --ignore=tests/slow "$@"
+
+mailcow bash e2e/job/logs.sh "$started" > "$out/mailcow.log" 2>&1
+python3 job/report.py "$out" "$started" "$slow" "$(version)" "$base" >> "$out/pytest.log" 2>&1 || say "the report failed, see pytest.log"
+say ""; cat "$out/summary.txt" >> "$E2E_CONSOLE"
