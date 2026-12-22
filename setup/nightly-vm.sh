@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets up the nightly run on the client VM, started by schedule.sh. Needs REPO, TIME, TZ_NAME and OPTIONS (may be empty).
+# Sets up the nightly run on the client VM, started by schedule.sh. Needs REPO, TIME and TZ_NAME.
 set -euo pipefail
 KEY=~/.ssh/github_mailcow_tests
 SIGNING_KEY=~/.ssh/mailcow_tests_signing
@@ -35,14 +35,14 @@ mkdir -p results
 
 sudo tee /etc/systemd/system/e2e-nightly.service >/dev/null <<UNIT
 [Unit]
-Description=mailcow-tests: test staging and master
+Description=mailcow-tests: test staging and master if they have changed
 Wants=network-online.target
 After=network-online.target e2e-tunnel.service dnsmasq.service
 [Service]
 Type=exec
 User=$(id -un)
 WorkingDirectory=$DIR
-ExecStart=/bin/bash $DIR/job/nightly.sh $OPTIONS
+ExecStart=/bin/bash $DIR/job/nightly.sh
 StandardOutput=append:$DIR/results/nightly.log
 StandardError=append:$DIR/results/nightly.log
 UNIT
@@ -57,7 +57,7 @@ WantedBy=timers.target
 UNIT
 sudo systemctl daemon-reload
 sudo systemctl enable -q --now e2e-nightly.timer
-echo "Every night at $TIME ($TZ_NAME)${OPTIONS:+, $OPTIONS}. Next: $(systemctl show e2e-nightly.timer -p NextElapseUSecRealtime --value)"
+echo "Every night at $TIME ($TZ_NAME). Next: $(systemctl show e2e-nightly.timer -p NextElapseUSecRealtime --value)"
 
 if git push -q --dry-run 2>/dev/null; then
   echo "Upload to GitHub: works"
