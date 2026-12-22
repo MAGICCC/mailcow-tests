@@ -46,6 +46,27 @@ After a run, `results/<run>/` has the report, the full pytest log and mailcow's 
 `--publish` or later with `./publish.sh`. Passwords, keys and private addresses are blanked in it. mailcow's own log lines
 are included only for failed tests.
 
+## Every night
+
+```bash
+./schedule.sh              # every night at 03:10
+./schedule.sh 04:30        # another time
+./schedule.sh --status     # next start and what happened last
+./schedule.sh --now        # start it right away
+./schedule.sh --remove     # stop doing it
+```
+
+The client VM then tests `staging` and `master` on its own and uploads the reports, your PC can be off.
+
+- **Unchanged branches are skipped:** if there already is a report of a full run for the newest commit.
+- **Every run starts from scratch:** mailcow is deleted with all its data, the server restarts, and mailcow is installed
+  again. `staging` is tested as an update from the current release, `master` as an update from the release before.
+- **Upload:** the VM has its own key. `./schedule.sh` shows it, add it as a deploy key with write access to your
+  repository. Until then the reports wait on the VM. `REPO=you/your-fork ./schedule.sh` uses another repository.
+- **By hand at the same time:** the nightly run waits until yours is done, and `./run.sh` does not start during a nightly
+  run.
+- The VM uses the tests from GitHub, so changes have to be pushed to have an effect at night.
+
 ## Set up
 
 You need two Debian 13 VMs that can reach each other, real VMs and not containers. mailcow gets 8 GB RAM and 40 GB disk,

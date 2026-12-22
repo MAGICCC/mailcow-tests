@@ -2,7 +2,8 @@
 
     report.py RESULTS_DIR STARTED SLOW VERSION BASE_VERSION
     report.py --index REPORTS_DIR       list of all published reports, for reports/README.md
-    report.py --latest REPORT           short version of one report, for the README
+    report.py --latest REPORTS_DIR      the last few of them, for README.md
+    report.py --tested REPORTS_DIR BRANCH COMMIT    exit code 0 if there is a report of a full run for this commit
 
 Reports may be published, so passwords, the API key and addresses of the private network are blanked.
 """
@@ -96,6 +97,8 @@ def write_report(out, started, slow, version, base):
             "commit": version["commit"], "counts": counts, "slow": slow == "yes", "took": round(took)}
 
     def commit(v):
+        if not v["commit"]:
+            return "could not be installed"
         return f"[`{v['commit'][:8]}`]({REPO}/commit/{v['commit']}) from {v['date']}"
 
     md = [f"<!-- mailcow-tests {json.dumps(meta)} -->",
@@ -175,5 +178,8 @@ if __name__ == "__main__":
         print(table(all_metas(sys.argv[2])))
     elif sys.argv[1] == "--latest":
         print(table(all_metas(sys.argv[2])[:5], "reports/"))
+    elif sys.argv[1] == "--tested":
+        branch, commit = sys.argv[3:]
+        sys.exit(not any(m["slow"] and (m["branch"], m["commit"]) == (branch, commit) for m in all_metas(sys.argv[2])))
     else:
         write_report(Path(sys.argv[1]), *sys.argv[2:])

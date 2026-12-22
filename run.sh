@@ -31,7 +31,7 @@ done
 if [ $attach = yes ]; then
   id=$(on_client 'cat e2e/results/current')
 else
-  if on_client 'systemctl is-active -q e2e-job'; then
+  if on_client 'systemctl is-active -q e2e-job || systemctl is-active -q e2e-nightly'; then
     echo "A run is still going. Show it with ./run.sh --attach" >&2; exit 1
   fi
   label=$branch

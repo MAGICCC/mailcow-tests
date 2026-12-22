@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # One test run with all its stages. Runs on the client VM as a service, so it goes on if the connection to your PC breaks.
-# Started by run.sh: job.sh ID PREPARE(yes/no) BRANCH SLOW(yes/no) VERBOSE(yes/no) [pytest arguments...]
+# Started by run.sh: job.sh ID PREPARE(yes/no/fresh) BRANCH SLOW(yes/no) VERBOSE(yes/no) [pytest arguments...]
+# PREPARE=fresh deletes mailcow and installs it again. $E2E_BASE is the version the long tests start with (default: master)
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . ./lab.conf
@@ -27,7 +28,7 @@ tests() {  # tests GROUP(empty: by file) FILES AND ARGUMENTS...
   local group=$1; shift
   E2E_STAGE=$group python3 -m pytest -q --tb=long -W ignore -p no:cacheprovider "$@" >> "$out/pytest.log" 2>&1
 }
-reboot_mailcow() {
+reboot_vm() {
   local before after
   before=$(mailcow cat /proc/sys/kernel/random/boot_id)
   mailcow systemctl reboot || true
@@ -36,15 +37,28 @@ reboot_mailcow() {
     after=$(mailcow cat /proc/sys/kernel/random/boot_id 2>/dev/null) && [ "$after" != "$before" ] && break
   done
   [ -n "$after" ] && [ "$after" != "$before" ] || { echo "the VM did not come back"; return 1; }
-  echo "VM is back, containers start by themselves"
-  mailcow bash e2e/setup/wait-ready.sh
+  echo "the server is back"
 }
+reboot_mailcow() { reboot_vm && mailcow bash e2e/setup/wait-ready.sh && echo "all containers started by themselves"; }
+fresh() { mailcow bash e2e/job/data.sh remove && reboot_vm; }
+copy_api_key() { (umask 077; mailcow grep ^API_KEY= /opt/mailcow-dockerized/mailcow.conf > ~/e2e.env); }
 
-if [ "$prepare" = yes ]; then
-  first=$branch; [ "$slow" = yes ] && first=   # the long tests begin with the release and update later
+ok=yes
+if [ "$prepare" != no ]; then
+  first=$branch; [ "$slow" = yes ] && first=${E2E_BASE:-}   # the long tests begin with a release and update later
   say "Start mailcow${first:+ ($first)}"
-  action "Installation" "Start mailcow${first:+ and switch to $first}" mailcow bash e2e/setup/mailcow-vm.sh $first || slow=no
+  if [ "$prepare" = fresh ]; then
+    action "Installation" "Delete mailcow with all its data and restart the server" fresh || ok=no
+    title="Install mailcow ${first:-master} from scratch"
+  else
+    title="Start mailcow${first:+ and switch to $first}"
+  fi
+  if [ $ok = yes ]; then
+    action "Installation" "$title" mailcow bash e2e/setup/mailcow-vm.sh $first || ok=no
+  fi
 fi
+[ $ok = no ] || copy_api_key
+full=$slow; [ $ok = yes ] || slow=no
 
 if [ "$slow" = yes ]; then
   base=$(version) target=${branch:-staging}
@@ -66,14 +80,25 @@ if [ "$slow" = yes ]; then
       && tests "$g" tests/slow/test_5_after_reboot.py tests/slow/test_3_check.py
     say ""; say "Update to $target"
     g="Update to $target"
-    action "$g" "Switch from the release to $target" mailcow bash e2e/setup/mailcow-vm.sh "$target" \
-      && tests "$g" tests/slow/test_3_check.py
+    if action "$g" "Update from ${E2E_BASE:-the release} to $target" mailcow bash e2e/setup/mailcow-vm.sh "$target"; then
+      tests "$g" tests/slow/test_3_check.py
+    else
+      ok=no
+    fi
   fi
 fi
 
-say ""; say "Tests"
-tests "" tests --ignore=tests/slow "$@"
+say ""
+if [ $ok = yes ]; then
+  say "Tests"
+  tests "" tests --ignore=tests/slow "$@"
+else
+  say "mailcow is not running, so the other tests are left out"
+fi
 
 mailcow bash e2e/job/logs.sh "$started" > "$out/mailcow.log" 2>&1
-python3 job/report.py "$out" "$started" "$slow" "$(version)" "$base" >> "$out/pytest.log" 2>&1 || say "the report failed, see pytest.log"
+installed=$(version); installed=${installed:-${branch:-master}}
+python3 job/report.py "$out" "$started" "$full" "$installed" "$base" >> "$out/pytest.log" 2>&1 || say "the report failed, see pytest.log"
 say ""; cat "$out/summary.txt" >> "$E2E_CONSOLE"
+# the images of the version before the update, they would fill the disk over time
+[ "$prepare" != fresh ] || mailcow docker image prune -af >/dev/null 2>&1

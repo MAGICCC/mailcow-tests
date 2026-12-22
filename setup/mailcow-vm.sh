@@ -11,6 +11,12 @@ DIR=/opt/mailcow-dockerized
 export DEBIAN_FRONTEND=noninteractive
 step() { echo "[mailcow-vm] $*"; }
 
+if [ -f $DIR/mailcow.conf ] && ! grep -qx 'MAILCOW_HOSTNAME=mail.cow.test' $DIR/mailcow.conf; then
+  echo "There is a mailcow on this server that these tests did not install. Stopped, nothing was changed." >&2
+  exit 1
+fi
+touch /root/e2e-test-vm   # job/data.sh only deletes data on servers with this file
+
 step "tunnel to the client VM"
 install_tunnel "$MAILCOW_IP" "$CLIENT_IP" "$MAILCOW_TUN" "$MAILCOW_TUN2"   # the second one is for the way back to the attacker
 
@@ -52,6 +58,7 @@ if [ ! -f mailcow.conf ]; then
   step "generate_config.sh (${BRANCH:-master})"
   git fetch -q origin "${BRANCH:-master}"
   git checkout -q -B e2e FETCH_HEAD
+  echo "${BRANCH:-master}" > /root/e2e-branch
   git branch -q --set-upstream-to=origin/master e2e   # generate_config.sh --dev wants one
   MAILCOW_HOSTNAME=mail.cow.test MAILCOW_TZ=Etc/UTC SKIP_CLAMD=n ENABLE_IPV6=false \
     ./generate_config.sh --dev </dev/null >/root/generate_config.log 2>&1
@@ -61,10 +68,11 @@ if [ ! -f mailcow.conf ]; then
 fi
 if [ -n "$BRANCH" ]; then
   git fetch -q origin "$BRANCH"
-  if [ "$(git rev-parse FETCH_HEAD)" != "$(git rev-parse HEAD)" ]; then
+  if [ "$(git rev-parse 'FETCH_HEAD^{commit}')" != "$(git rev-parse HEAD)" ]; then
     step "switch to $BRANCH"
     docker compose down 2>&1 | tail -1   # with the old compose file, data stays in the volumes
     git checkout -q -f -B e2e FETCH_HEAD
+    echo "$BRANCH" > /root/e2e-branch
   fi
 fi
 grep -q '^API_KEY=.' mailcow.conf || { echo "API_KEY is missing in mailcow.conf" >&2; exit 1; }
