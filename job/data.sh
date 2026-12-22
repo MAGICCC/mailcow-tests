@@ -5,7 +5,8 @@ set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 BACKUP=/var/backups/mailcow-e2e
 DIR=/opt/mailcow-dockerized
-# only on the VM that these tests installed
+# only on the VM that these tests installed (VMs from before this file existed have the other one)
+[ ! -f /root/e2e-branch ] || touch /root/e2e-test-vm
 if [ ! -f /root/e2e-test-vm ] || { [ -f $DIR/mailcow.conf ] && ! grep -qx 'MAILCOW_HOSTNAME=mail.cow.test' $DIR/mailcow.conf; }; then
   echo "not a test VM, nothing was changed" >&2; exit 1
 fi
