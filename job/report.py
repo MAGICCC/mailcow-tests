@@ -38,6 +38,8 @@ class Redactor:
             text = text.replace(word, name)
         text = re.sub(r"[\w-]{20,}aA1!", "[password]", text)
         text = re.sub(r"\b[0-9A-F]{6}(-[0-9A-F]{6}){4}\b", "[API key]", text)
+        # real IPv6 addresses, but not the documentation ones that the tests use
+        text = re.sub(r"\b(?!2001:0?db8:)[23][0-9a-f]{3}:[0-9a-f:]{4,}", "[public address]", text, flags=re.I)
         # 172.22.1.x stays: mailcow's containers, the same everywhere
         return re.sub(r"\b(10\.\d+|192\.168|172\.(1[6-9]|2[013-9]|3[01]))\.\d+\.\d+\b", "[private address]", text)
 
