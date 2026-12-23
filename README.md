@@ -30,10 +30,12 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 | **Mail apps** | Outlook, Thunderbird, iPhone and Mac find the right servers, and every login they are offered works. ActiveSync like on a phone: get, read, send and delete mail, calendar in both directions |
 | **Working in the web interface** | By clicking, as admin and domain admin: add, change and remove a domain, a mailbox and an alias, each checked with real mail. Users change their password, or reset a forgotten one by mail. Script code in names, descriptions, mail and logins never runs on any page |
 | **Moving and sharing mailboxes** | Import from another server with folders, flags and dates, renaming a mailbox with everything that belongs to it, shared folders, groups, sending as another address |
+| **The API** | Everything can be added, read, changed and deleted, and every setting is stored. All 110 read routes answer what mailcow's documentation promises. Wrong requests get an error. An admin, a domain admin, a user, a read-only key and nobody at all try every route: who may do what |
 | **Backup and restore** (slow) | Fill mailcow, back up, delete everything, restore, compare every mail, password, key, filter and calendar entry |
 | **Reboot** (slow) | Mail accepted right before the reboot arrives, the queue survives |
 | **Update** (slow) | mailcow's own `update.sh` from the release to the branch: the same comparison again, and passwords, settings and changed files of the admin are kept |
 | **Self-healing** (slow) | Every container is crashed once, comes back by itself and has to do its job again: ClamAV finds a virus, the ban service bans, the scheduler runs a job. A frozen Dovecot is restarted by the watchdog |
+| **Outages** (slow) | Ten services are stopped one after the other, no DNS server answers, the disk is full, the power fails while mail comes in. No mail that was accepted may get lost, and none may be refused for good |
 | **IPv6** (slow) | No open relay over IPv6, with IPv6 turned off and on. Receiving and sending over IPv6 |
 | **Health** | After all other tests: no crashed container, no restart by the watchdog, enough memory, no crash in the logs |
 
@@ -57,8 +59,12 @@ code is 0 only if everything passed.
 
 After a run, `results/<run>/` has the report, the full pytest log and mailcow's own logs. Only the report is uploaded, by
 `--publish` or later with `./publish.sh`. Passwords, keys and private addresses are blanked in it. mailcow's own log lines
-are included only for failed tests. If script code runs in the web interface, the report does not say where, because it is
-public. The client VM keeps that in `~/e2e-private.txt`.
+are included only for failed tests.
+
+Reports are public, so security holes are not described in them. If script code runs in the web interface, or somebody can
+do more than he should, the report only says that it happened. What it was, is in `~/e2e-private.txt` on the client VM. Once
+you have reported it to mailcow, copy the line without its date to `~/e2e-known-holes.txt`, and it does not fail the run any
+more.
 
 The pages of the web interface are opened in English, German and Arabic, with `--slow` in all languages.
 
@@ -75,6 +81,8 @@ The pages of the web interface are opened in English, German and Arabic, with `-
 The client VM then tests `staging` and `master` on its own and uploads the reports, your PC can be off.
 
 - **Unchanged branches are skipped:** if there already is a report of a full run for the newest commit.
+- **Versions that cannot be installed yet wait:** mailcow often publishes a new container image some hours after the change
+  that needs it. The branch is then tried again the next night, `./schedule.sh --status` says what is missing.
 - **Every run starts from scratch:** mailcow is deleted with all its data, the server restarts, and mailcow is installed
   again. `staging` is tested as an update from the current release, `master` as an update from the release before.
 - **Upload:** the VM has its own key. `./schedule.sh` shows it, add it as a deploy key with write access to your

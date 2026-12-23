@@ -27,8 +27,7 @@ def moving(api, lab, new_mailbox):
 
 
 def remove_all(api):
-    for kind, mine in (("syncjob", lambda x: x["user2"].endswith(DOMAIN)), ("syncjob_source", lambda x: "e2e" in x["name"]),
-                       ("mailbox-group", lambda x: x["domain"] == DOMAIN)):
+    for kind, mine in (("syncjob", lambda x: x["user2"].endswith(DOMAIN)), ("syncjob_source", lambda x: "e2e" in x["name"])):
         items = [x["id"] for x in api.get(f"get/{'syncjobs/all/no_log' if kind == 'syncjob' else kind + '/all'}") or []
                  if mine(x)]
         if items:

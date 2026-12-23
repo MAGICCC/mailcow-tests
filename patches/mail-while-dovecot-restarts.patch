@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 15:59:18 +0100
+Subject: [PATCH] [Postfix] Keep mail in the queue while Dovecot is not running
+
+While the Dovecot container is stopped, restarts or is recreated, Docker does not
+know the name "dovecot". For Postfix an unknown name is a final error: every mail
+that came in was sent back to the sender with "Host or domain name not found".
+
+With its fixed address in the hosts file the name is always known. Postfix cannot
+connect then, keeps the mail in its queue and tries again.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/conf/postfix/main.cf | 2 ++
+ docker-compose.yml        | 3 +++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/data/conf/postfix/main.cf b/data/conf/postfix/main.cf
+index 4329f54..a074c44 100644
+--- a/data/conf/postfix/main.cf
++++ b/data/conf/postfix/main.cf
+@@ -139,6 +139,8 @@ recipient_canonical_classes = envelope_recipient
+ virtual_mailbox_maps = proxy:mysql:/opt/postfix/conf/sql/mysql_virtual_mailbox_maps.cf
+ virtual_minimum_uid = 104
+ virtual_transport = lmtp:inet:dovecot:24
++# Use the hosts file: the name must be known while Dovecot is not running, or all mail to mailboxes bounces
++lmtp_host_lookup = native
+ virtual_uid_maps = static:5000
+ smtpd_milters = inet:rspamd:9900
+ non_smtpd_milters = inet:rspamd:9900
+diff --git a/docker-compose.yml b/docker-compose.yml
+index a62cb00..4e71fe3 100644
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -384,6 +384,9 @@ services:
+       restart: always
+       dns:
+         - ${IPV4_NETWORK:-172.22.1}.254
++      extra_hosts:
++        # Without this, mail bounces while Dovecot restarts, see lmtp_host_lookup in main.cf
++        - "dovecot:${IPV4_NETWORK:-172.22.1}.250"
+       networks:
+         mailcow-network:
+           ipv4_address: ${IPV4_NETWORK:-172.22.1}.253

@@ -12,6 +12,7 @@ import ssl
 import subprocess
 import time
 import uuid
+from contextlib import contextmanager
 from dataclasses import dataclass
 from email import message_from_bytes, policy
 from email.message import EmailMessage
@@ -35,10 +36,28 @@ def step(text):
     STEPS.append((time.time(), text))
 
 
+@contextmanager
+def quiet():
+    """For things that are done many times: their steps are left out"""
+    first = len(STEPS)
+    try:
+        yield
+        del STEPS[first:]
+    except BaseException:
+        del STEPS[first:-5]  # the last ones show what went wrong
+        raise
+
+
 def keep_private(text):
     """For security holes, because the reports are public. Notes the details only here, on the client VM"""
     with open(Path.home() / "e2e-private.txt", "a") as f:
         f.write(f"{time.strftime('%Y-%m-%d %H:%M')}  {text}\n")
+
+
+def known_holes():
+    """Security holes that are known but not public yet, one per line, only on the client VM"""
+    path = Path.home() / "e2e-known-holes.txt"
+    return set(path.read_text().split("\n")) if path.exists() else set()
 
 
 def tls():
@@ -130,11 +149,15 @@ class WebLogin:
         r.raise_for_status()
         return r.json()
 
+    def post(self, route, page="/domainadmin/mailbox", items=None, attr=None):
+        """What the buttons of the web interface send. page: any page this account can open"""
+        return self.http.post(f"{self.base}/api/v1/{route}", timeout=60, data={
+            "csrf_token": self.token(page), **({"items": json.dumps(items)} if items is not None else {}),
+            **({"attr": json.dumps(attr)} if attr is not None else {})})
+
     def edit(self, route, items, attr):
         """Returns the messages, also when the edit was refused"""
-        r = self.http.post(f"{self.base}/api/v1/edit/{route}", timeout=60, data={
-            "items": json.dumps(items), "attr": json.dumps(attr), "csrf_token": self.token()})
-        result = messages(r.json())
+        result = messages(self.post(f"edit/{route}", items=items, attr=attr).json())
         step(f"as domain admin: edit {route} {', '.join(items)}: {[(m.get('type'), m.get('msg')) for m in result]}")
         return result
 
@@ -368,8 +391,8 @@ class MailServer:
     def find(self, message_id):
         return next((m for m in self.inbox if m.msg["Message-ID"] == message_id), None)
 
-    def wait(self, msg):
-        got = wait_for(f"mail at {self.name}", lambda: self.find(msg["Message-ID"]))
+    def wait(self, msg, timeout=TIMEOUT):
+        got = wait_for(f"mail at {self.name}", lambda: self.find(msg["Message-ID"]), timeout)
         step(f"delivered {'with' if got.tls else 'without'} TLS, envelope {got.sender or '<>'} -> {', '.join(got.to)}")
         return got
 

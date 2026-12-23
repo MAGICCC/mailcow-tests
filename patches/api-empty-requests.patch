@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 15:25:00 +0100
+Subject: [PATCH] [API] Do not create temporary aliases and OAuth2 clients
+ without data
+
+An empty request to add/time_limited_alias created an alias without domain, that
+belongs to the mailbox "API", because the domain of an unknown mailbox is empty
+too. An empty request to add/oauth2-client created a client without redirect URL.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/inc/functions.mailbox.inc.php | 2 +-
+ data/web/inc/functions.oauth2.inc.php  | 8 ++++++++
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/data/web/inc/functions.mailbox.inc.php b/data/web/inc/functions.mailbox.inc.php
+index 8383d53..22f54d7 100644
+--- a/data/web/inc/functions.mailbox.inc.php
++++ b/data/web/inc/functions.mailbox.inc.php
+@@ -69,7 +69,7 @@ function mailbox($_action, $_type, $_data = null, $_extra = null) {
+           if (!empty($valid_alias_domains)) {
+             $valid_domains = array_merge($valid_domains, $valid_alias_domains);
+           }
+-          if (!in_array($domain, $valid_domains)) {
++          if (empty($domain) || !in_array($domain, $valid_domains)) {
+             $_SESSION['return'][] = array(
+               'type' => 'danger',
+               'log' => array(__FUNCTION__, $_action, $_type, $_data_log, $_attr),
+diff --git a/data/web/inc/functions.oauth2.inc.php b/data/web/inc/functions.oauth2.inc.php
+index 7dc5602..05e1794 100644
+--- a/data/web/inc/functions.oauth2.inc.php
++++ b/data/web/inc/functions.oauth2.inc.php
+@@ -30,6 +30,14 @@ function oauth2($_action, $_type, $_data = null) {
+             // );
+             // return false;
+           // }
++          if (empty($redirect_uri)) {
++            $_SESSION['return'][] = array(
++              'type' => 'danger',
++              'log' => array(__FUNCTION__, $_action, $_type, $_data),
++              'msg' => array('required_data_missing', 'redirect_uri')
++            );
++            return false;
++          }
+           if ($scope != "profile") {
+             $_SESSION['return'][] = array(
+               'type' => 'danger',

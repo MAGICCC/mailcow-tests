@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 15:32:19 +0100
+Subject: [PATCH] [API] Do not wait for the statistics of a container that is
+ not running
+
+dockerapi waits until it has statistics, which never happens for a container that
+does not exist any more. get/status/container/<id> then took 60 seconds until
+PHP gave up. An open dashboard asks for the old ID after a container was
+recreated.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/json_api.php | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/data/web/json_api.php b/data/web/json_api.php
+index 319157a..d4ad234 100644
+--- a/data/web/json_api.php
++++ b/data/web/json_api.php
+@@ -1518,7 +1518,9 @@ if (isset($_GET['query'])) {
+                   echo json_encode($temp, JSON_UNESCAPED_SLASHES);
+                 break;
+                 case "container":
+-                  $container_stats = docker('container_stats', $extra);
++                  // dockerapi would wait forever for the statistics of a container that is not running
++                  $running = array_column(array_filter((array)docker('containers'), 'is_array'), 'Id');
++                  $container_stats = in_array($extra, $running, true) ? docker('container_stats', $extra) : array();
+                   echo json_encode($container_stats);
+                 break;
+                 case "vmail":

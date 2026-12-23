@@ -16,12 +16,22 @@ of mailcow**: they have only been tried on the test server.
 | [mailbox-buttons-too-wide](mailbox-buttons-too-wide.patch) | Buttons above the mailboxes are pushed out of the page in Lithuanian | `staging`, 2026-12a |
 | [rename-mailbox](rename-mailbox.patch) | After a mailbox got a new name, webmail and calendar can fail, and aliases with several recipients, spam settings, temporary addresses, quarantine and the sending limit keep the old one | `staging`, 2026-12a |
 | [default-quota](default-quota.patch) | The dialog for a new mailbox suggests an unlimited one instead of the default of the domain | `staging`, 2026-12a |
+| [mail-while-dovecot-restarts](mail-while-dovecot-restarts.patch) | Mail that comes in while Dovecot is stopped or restarts is sent back to the sender instead of waiting | `staging`, 2026-12a |
+| [relay-hosts](relay-hosts.patch) | A colon in the password of a relay host or transport is stored as `\:`, so the login fails. The message after adding one has no name in it | `staging`, 2026-12a |
+| [dkim-import](dkim-import.patch) | A valid DKIM key is refused now and then | `staging`, 2026-12a |
+| [api-error-messages](api-error-messages.patch) | Many wrong API requests get an empty answer with HTTP 200, and the error shows up in the next answer | `staging`, 2026-12a |
+| [api-empty-requests](api-empty-requests.patch) | An empty API request creates a temporary address without domain, or an OAuth2 app without address | `staging`, 2026-12a |
+| [api-app-password](api-app-password.patch) | A single app password cannot be read through the API | `staging`, 2026-12a |
+| [unknown-container](unknown-container.patch) | The status page waits for a minute if a container does not exist any more, for example after an update | `staging`, 2026-12a |
 
 They do not depend on each other and can be applied in any order. As of 23 December 2026. With all of them applied to
 `staging`, [every test passes and 13 of the 14 known bugs are gone](../reports/2026-12-23-131654-staging.md).
 
-One known bug has no patch: a phone gets no mail in a mailbox that nothing else has opened yet. The cause is in SOGo, which
-mailcow only packages.
+Two known bugs have no patch:
+
+- A phone gets no mail in a mailbox that nothing else has opened yet. The cause is in SOGo, which mailcow only packages.
+- While nginx, PHP or the database is down, a login to send mail is answered with "wrong password" instead of "try again
+  later". Dovecot does not tell Postfix the difference, so this needs a bigger change.
 
 ## Try them
 
@@ -31,7 +41,8 @@ On a test server, in mailcow's folder:
 git apply --check remember-language.patch    # says nothing if the patch fits
 git apply remember-language.patch
 rm -rf data/web/templates/cache/*/           # compiled pages
-docker compose restart php-fpm-mailcow
+docker compose up -d                         # if docker-compose.yml has changed
+docker compose restart php-fpm-mailcow postfix-mailcow
 ```
 
 Undo it with `git apply --reverse`. `./run.sh --patched --branch staging` applies all of them to the test server and runs the

@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 15:25:00 +0100
+Subject: [PATCH] [Web] Keep colons in the passwords of relay hosts and
+ transports
+
+A colon was stored as "\:". Postfix splits the login at the first colon and takes
+the rest as it is, so it sent the backslash too and the other server refused the
+login. The message after adding a relay host or transport now also has its name.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/inc/functions.transports.inc.php | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/data/web/inc/functions.transports.inc.php b/data/web/inc/functions.transports.inc.php
+index 05ad25d..602f9d9 100644
+--- a/data/web/inc/functions.transports.inc.php
++++ b/data/web/inc/functions.transports.inc.php
+@@ -14,8 +14,8 @@ function relayhost($_action, $_data = null) {
+         return false;
+       }
+       $hostname = trim($_data['hostname']);
+-      $username = str_replace(':', '\:', trim($_data['username']));
+-      $password = str_replace(':', '\:', trim($_data['password']));
++      $username = trim($_data['username']);
++      $password = trim($_data['password']);
+       if (empty($hostname)) {
+         $_SESSION['return'][] = array(
+           'type' => 'danger',
+@@ -30,7 +30,7 @@ function relayhost($_action, $_data = null) {
+         $stmt->execute(array(
+           ':hostname' => $hostname,
+           ':username' => $username,
+-          ':password' => str_replace(':', '\:', $password),
++          ':password' => $password,
+           ':active' => '1'
+         ));
+       }
+@@ -45,7 +45,7 @@ function relayhost($_action, $_data = null) {
+       $_SESSION['return'][] = array(
+         'type' => 'success',
+         'log' => array(__FUNCTION__, $_action, $_data_log),
+-        'msg' => array('relayhost_added', htmlspecialchars(implode(', ', (array)$hosts)))
++        'msg' => array('relayhost_added', htmlspecialchars($hostname))
+       );
+     break;
+     case 'edit':
+@@ -199,8 +199,8 @@ function transport($_action, $_data = null) {
+       }
+       preg_match('/\[(.+)\].*/', $nexthop, $next_hop_matches);
+       $next_hop_clean = (isset($next_hop_matches[1])) ? $next_hop_matches[1] : $nexthop;
+-      $username = str_replace(':', '\:', trim($_data['username']));
+-      $password = str_replace(':', '\:', trim($_data['password']));
++      $username = trim($_data['username']);
++      $password = trim($_data['password']);
+       if (empty($nexthop)) {
+         $_SESSION['return'][] = array(
+           'type' => 'danger',
+@@ -291,7 +291,7 @@ function transport($_action, $_data = null) {
+           ':destination' => $insert_dest,
+           ':is_mx_based' => $is_mx_based,
+           ':username' => $username,
+-          ':password' => str_replace(':', '\:', $password),
++          ':password' => $password,
+           ':active' => $active
+         ));
+       }
+@@ -307,7 +307,7 @@ function transport($_action, $_data = null) {
+       $_SESSION['return'][] = array(
+         'type' => 'success',
+         'log' => array(__FUNCTION__, $_action, $_data_log),
+-        'msg' => array('relayhost_added', htmlspecialchars(implode(', ', (array)$hosts)))
++        'msg' => array('relayhost_added', htmlspecialchars($nexthop))
+       );
+     break;
+     case 'edit':

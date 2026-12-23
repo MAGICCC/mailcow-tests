@@ -13,5 +13,6 @@ done
 [ "${1:-}" != files ] || exit 0
 # PHP and the templates do not notice changed files by themselves
 find data/web/templates/cache -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +
-docker compose restart php-fpm-mailcow 2>&1 | tail -1
+docker compose up -d 2>&1 | tail -1   # if docker-compose.yml has changed
+docker compose restart php-fpm-mailcow postfix-mailcow 2>&1 | tail -1
 bash "$HERE/setup/wait-ready.sh"

@@ -23,7 +23,6 @@ def remove_accounts(api, domain, partner):
             ("recipient_map", "recipient_map", "id", lambda x: partner in str(x)),
             ("tls-policy-map", "tls-policy-map", "id", lambda x: x["dest"] == partner),
             ("bcc", "bcc", "id", lambda x: domain in str(x)),
-            ("resource", "resource", "name", lambda x: x["domain"] == domain),
             ("alias-domain", "alias-domain", "alias_domain", lambda x: x["alias_domain"] == partner),
             ("admin", "admin", "username", lambda x: x["username"] == "e2e-web"),
             ("domain-admin", "domain-admin", "username", lambda x: x["username"] == "e2e-web-domain")):

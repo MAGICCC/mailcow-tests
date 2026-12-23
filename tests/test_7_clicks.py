@@ -17,10 +17,8 @@ ROLES = ["admin", "domain admin"]
 
 
 def remove_all(api):
-    for kind, key, mine in (("mailbox-group", "id", lambda x: x["domain"] == DOMAIN),
-                            ("syncjob_source", "id", lambda x: "xss(" in x["name"]),
+    for kind, key, mine in (("syncjob_source", "id", lambda x: "xss(" in x["name"]),
                             ("filter", "id", lambda x: x["username"].endswith(DOMAIN)),
-                            ("resource", "name", lambda x: x["domain"] == DOMAIN),
                             ("admin", "username", lambda x: x["username"] == "e2e-clicks"),
                             ("domain-admin", "username", lambda x: x["username"] == "e2e-clicks-domain")):
         items = [x[key] for x in api.get(f"get/{'filters' if kind == 'filter' else kind}/all") or [] if mine(x)]

@@ -40,15 +40,18 @@ def api(lab):
 
 
 def remove_domain(api, name):
-    # The check of the domain is needed: for an unknown domain mailcow returns the mailboxes of all domains
+    """Removes a domain with everything in it"""
+    def delete(route, items, about):
+        if items:
+            api.post(f"delete/{route}", items, about)
+    # For an unknown domain mailcow returns the mailboxes of all domains, so what comes back is checked
+    delete("mailbox-group", [g["id"] for g in api.get("get/mailbox-group/all") or [] if g["domain"] == name], f"of {name}")
+    delete("resource", [r["name"] for r in api.get("get/resource/all") or [] if r["domain"] == name], f"of {name}")
     boxes = [m["username"] for m in api.get(f"get/mailbox/all/{name}") or [] if m["domain"] == name]
-    if boxes:
-        api.post("delete/mailbox", boxes, ", ".join(boxes))
-    aliases = [a["id"] for a in api.get("get/alias/all") or [] if a["domain"] == name]
-    if aliases:
-        api.post("delete/alias", aliases, f"of {name}")
-    if any(d["domain_name"] == name for d in api.get("get/domain/all") or []):
-        api.post("delete/domain", [name], name)
+    delete("mailbox", boxes, ", ".join(boxes))
+    delete("alias", [a["id"] for a in api.get("get/alias/all") or [] if a["domain"] == name], f"of {name}")
+    delete("domain", [name] if any(d["domain_name"] == name for d in api.get("get/domain/all") or []) else [], name)
+    delete("dkim", [name] if api.get(f"get/dkim/{name}") else [], name)
 
 
 def add_domain(api, name, **options):
@@ -117,7 +120,7 @@ def browser(lab):
 
 GROUPS = {"test_1_smoke": "Installation", "test_2_mailflow": "Mail flow", "test_3_security": "Security",
           "test_4_features": "Mail features", "test_5_web": "Web interface", "test_6_apps": "Mail apps",
-          "test_7_clicks": "Working in the web interface", "test_8_moving": "Moving and sharing mailboxes",
+          "test_7_clicks": "Working in the web interface", "test_8_moving": "Moving and sharing mailboxes", "test_9_api": "The API",
           "test_9_health": "Health"}
 MARKS = {"passed": "✓", "failed": "✗", "known bug": "!", "fixed": "✓", "skipped": "-"}
 

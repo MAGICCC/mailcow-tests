@@ -8,7 +8,7 @@ MAILCOW_REPO=https://github.com/mailcow/mailcow-dockerized
 log() { echo "$(date -u '+%F %T') $*"; }
 
 main() {
-  local force=no branch commit base id failed=0
+  local force=no branch commit missing base id failed=0
   if [ "${1:-}" = --force ]; then force=yes; shift; fi
   [ $# -gt 0 ] || set -- staging master
   update_suite
@@ -17,6 +17,11 @@ main() {
     if [ -z "$commit" ]; then log "$branch: cannot read it from GitHub"; failed=1; continue; fi
     if [ $force = no ] && python3 job/report.py --tested reports "$branch" "$commit"; then
       log "$branch: no change since the last test (${commit:0:8}), skipped"
+      continue
+    fi
+    missing=$(python3 job/images.py "$commit")
+    if [ -n "$missing" ]; then
+      log "$branch: ${commit:0:8} cannot be installed yet, mailcow has not published $missing. Trying again next night"
       continue
     fi
     base=master; [ "$branch" = staging ] || base=$(release_before "$commit")
