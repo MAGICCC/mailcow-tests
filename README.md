@@ -8,11 +8,11 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 <!-- latest -->
 | | Run (UTC) | Version | Result | Time |
 |---|---|---|---|---:|
+| ✅ | [2026-12-23 08:21](reports/2026-12-23-082111-staging.md) | staging [`34c581c0`](https://github.com/mailcow/mailcow-dockerized/commit/34c581c05c8b549b4d58b779e42f86d74bd0c5c6) **with patches** | 135 passed, 9 known bugs fixed (full run) | 30 min |
 | ✅ | [2026-12-23 07:16](reports/2026-12-23-071631-master.md) | master [`2dbcac6c`](https://github.com/mailcow/mailcow-dockerized/commit/2dbcac6c142f57ee4f2e1ebb7f8fade0b1900be4) | 134 passed, 9 known bugs (full run) | 31 min |
 | ✅ | [2026-12-23 06:42](reports/2026-12-23-064243-staging.md) | staging [`34c581c0`](https://github.com/mailcow/mailcow-dockerized/commit/34c581c05c8b549b4d58b779e42f86d74bd0c5c6) | 134 passed, 9 known bugs (full run) | 32 min |
 | ✅ | [2026-12-22 22:55](reports/2026-12-22-225551-staging.md) | staging [`34c581c0`](https://github.com/mailcow/mailcow-dockerized/commit/34c581c05c8b549b4d58b779e42f86d74bd0c5c6) | 121 passed, 2 known bugs (full run) | 25 min |
 | ✅ | [2026-12-22 22:06](reports/2026-12-22-220649-master.md) | master [`2dbcac6c`](https://github.com/mailcow/mailcow-dockerized/commit/2dbcac6c142f57ee4f2e1ebb7f8fade0b1900be4) | 109 passed, 2 known bugs (full run) | 22 min |
-| ✅ | [2026-12-22 21:45](reports/2026-12-22-214533-staging.md) | staging [`34c581c0`](https://github.com/mailcow/mailcow-dockerized/commit/34c581c05c8b549b4d58b779e42f86d74bd0c5c6) | 109 passed, 2 known bugs (full run) | 21 min |
 <!-- /latest -->
 
 [All reports](reports/README.md). Every report shows each test step by step. For the bugs found so far there are
