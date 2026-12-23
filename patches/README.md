@@ -35,7 +35,7 @@ tests. Bugs that are gone are then reported as fixed.
 ## Suggest them to mailcow
 
 - One pull request per patch, against `staging`, see mailcow's
-  [guidelines](https://github.com/mailcow/mailcow-dockerized/blob/staging/CONTRIBUTING.md). `git am --keep-cr` turns a patch
-  into a commit with its description.
+  [guidelines](https://github.com/mailcow/mailcow-dockerized/blob/staging/CONTRIBUTING.md). `git am --keep-cr --keep-non-patch`
+  turns a patch into a commit with its description.
 - mailcow maintains its translations on [translate.mailcow.email](https://translate.mailcow.email/engage/mailcow-dockerized/).
   The changes to `lang.*.json` are better made there.
