@@ -100,16 +100,16 @@ def test_space_is_counted(api, peer, new_mailbox):
 
 def test_new_mailbox_starts_empty(api, new_mailbox):
     """A new mailbox with the name of a deleted one starts empty, and the domain gets the space back"""
-    def left():
-        return api.get(f"get/domain/{DOMAIN}")["max_new_mailbox_quota"] // MB
-    before = left()
+    def given():
+        space = int(api.get(f"get/domain/{DOMAIN}")["quota_used_in_domain"]) // MB
+        step(f"all mailboxes of the domain may use {space} MB")
+        return space
+    before = given()
     box = new_mailbox("again", DOMAIN, quota=100)
     assert not save(box, 900)
-    assert usage(api, box)[1] == 1
+    assert usage(api, box)[1] == 1 and given() == before + 100
     api.post("delete/mailbox", [box.address], box.address)
-    after = left()
-    step(f"largest possible new mailbox: {before} MB, after deleting it again {after} MB")
-    assert after == before
+    assert given() == before
     assert usage(api, new_mailbox("again", DOMAIN, quota=1))[:2] == (0, 0)
 
 

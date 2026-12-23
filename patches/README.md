@@ -27,8 +27,8 @@ of mailcow**: they have only been tried on the test server.
 | [api-app-password](api-app-password.patch) | A single app password cannot be read through the API | `staging`, 2026-12a |
 | [unknown-container](unknown-container.patch) | The status page waits for a minute if a container does not exist any more, for example after an update | `staging`, 2026-12a |
 
-They do not depend on each other and can be applied in any order. As of 23 December 2026. With all of them applied to
-`staging`, [every test passes and 22 of the 24 known bugs are gone](../reports/2026-12-23-202111-staging.md).
+They do not depend on each other and can be applied in any order. As of 24 December 2026. With all of them applied to
+`staging`, [every test passes and 25 of the 28 known bugs are gone](../reports/2026-12-23-230412-staging.md).
 
 Three known bugs have no patch:
 
