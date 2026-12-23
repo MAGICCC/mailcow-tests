@@ -24,9 +24,13 @@ def test_code_is_up_to_date(lab, updated):
                           "git grep -lE '^(<<<<<<<|>>>>>>>) ' -- data _modules '*.sh' '*.yml' ':!data/web/js' | wc -l").split("\n")
     step(f"commit: {git[0]}, open conflicts: {git[1]}, files with conflict marks: {git[2]}")
     assert git == ["merged", "0", "0"]
-    code = on_mailcow(lab, "code=0; ./update.sh --check >/dev/null 2>&1 </dev/null || code=$?; echo $code")
-    step(f"update.sh --check: exit code {code} (3 = no updates)")
-    assert code == "3"
+    # mailcow's developers may have changed the branch since the update
+    tested, newest, code = on_mailcow(lab, "cat /root/e2e-commit; git ls-remote origin refs/heads/$(cat /root/e2e-branch) | "
+                                           "cut -f1; code=0; ./update.sh --check >/dev/null 2>&1 </dev/null || code=$?; "
+                                           "echo $code").split("\n")
+    step(f"update.sh --check: exit code {code} (0 = updates, 3 = no updates)"
+         + ("" if newest == tested else f", the branch has changed during this run: {newest[:8]}"))
+    assert code == ("3" if newest == tested else "0")
 
 
 def test_settings_survived(lab, updated):
