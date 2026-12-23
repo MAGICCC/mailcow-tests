@@ -5,18 +5,20 @@
 #   ./run.sh --reset                  first put mailcow back to the clean snapshot
 #   ./run.sh --branch staging         clean snapshot, then switch mailcow to a branch, tag or pull/<number>/head
 #   ./run.sh --slow [--branch ...]    also backup, restore, reboot and update from the release to the branch
+#   ./run.sh --patched                first apply the fixes from patches/, known bugs should then be reported as fixed
 #   ./run.sh -v                       show every step of every test
 #   ./run.sh --publish                upload the report to GitHub afterwards, see publish.sh
 #   ./run.sh --attach                 show a run again that is still going, or get its results
 #   ./run.sh -k quota                 other arguments go to pytest
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-prepare=no branch='' slow=no verbose=no publish=no attach=no
+prepare=no branch='' slow=no patched=no verbose=no publish=no attach=no
 while [ $# -gt 0 ]; do
   case $1 in
     --reset) prepare=yes ;;
     --branch) prepare=yes; branch=${2:?--branch needs a name}; shift ;;
     --slow) prepare=yes; slow=yes ;;
+    --patched) patched=yes ;;
     -v|--verbose) verbose=yes ;;
     --publish) publish=yes ;;
     --attach) attach=yes ;;
@@ -49,7 +51,7 @@ else
   sync_vms
   args=''; [ $# -eq 0 ] || args=$(printf '%q ' "$@")
   on_client "mkdir -p e2e/results/$id && echo $id > e2e/results/current && touch e2e/results/$id/console.log &&
-    sudo systemd-run -q --unit=e2e-job --collect --uid=claude -E HOME=/home/claude \
+    sudo systemd-run -q --unit=e2e-job --collect --uid=claude -E HOME=/home/claude -E E2E_PATCHED=$patched \
       bash /home/claude/e2e/job/job.sh $id $prepare '$branch' $slow $verbose $args"
 fi
 # shows the output until the job has ended

@@ -60,6 +60,7 @@ if [ ! -f mailcow.conf ]; then
   git checkout -q -B e2e FETCH_HEAD
   echo "${BRANCH:-master}" > /root/e2e-branch; rm -f /root/e2e-commit
   git branch -q --set-upstream-to=origin/master e2e   # generate_config.sh --dev wants one
+  [ "${E2E_PATCHED:-no}" = no ] || bash "$HERE/../job/patch.sh" files
   MAILCOW_HOSTNAME=mail.cow.test MAILCOW_TZ=Etc/UTC SKIP_CLAMD=n ENABLE_IPV6=false \
     ./generate_config.sh --dev </dev/null >/root/generate_config.log 2>&1
   sed -i -e 's/^SKIP_LETS_ENCRYPT=.*/SKIP_LETS_ENCRYPT=y/' \

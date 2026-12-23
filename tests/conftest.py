@@ -119,7 +119,8 @@ def pytest_addoption(parser):
 
 
 def pytest_configure(config):
-    config.addinivalue_line("markers", "known_bug(text): fails because of a bug in mailcow that is described in text")
+    config.addinivalue_line("markers", "known_bug(text, patch=None): fails because of a bug in mailcow that is described "
+                                       "in text. patch is the name of a fix in patches/")
 
 
 def pytest_collection_modifyitems(items):
@@ -133,7 +134,8 @@ def pytest_collection_modifyitems(items):
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_protocol(item):
     helpers.STEPS.clear()
-    item.e2e = {"start": time.time(), "outcome": "passed", "error": ""}
+    bug = item.get_closest_marker("known_bug")
+    item.e2e = {"start": time.time(), "outcome": "passed", "error": "", "patch": bug.kwargs.get("patch", "") if bug else ""}
     result = yield
     write_result(item, item.e2e)
     return result
@@ -170,7 +172,7 @@ def write_result(item, data):
     details = " ".join(line.strip() for line in (item.function.__doc__ or "").strip().split("\n")[1:]).strip()
     line = {"group": os.environ.get("E2E_STAGE") or GROUPS.get(item.path.stem, item.path.stem),
             "id": item.nodeid, "title": title, "details": details, "outcome": data["outcome"],
-            "start": data["start"], "end": end, "error": data["error"], "bug": data.get("bug", ""),
+            "start": data["start"], "end": end, "error": data["error"], "bug": data.get("bug", ""), "patch": data["patch"],
             "trace": data.get("trace", ""),
             "steps": [[round(t - data["start"], 1), text] for t, text in helpers.STEPS[:data.get("steps_end")]]}
     if os.environ.get("E2E_RESULTS"):

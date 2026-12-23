@@ -9,6 +9,7 @@ Reports may be published, so passwords, the API key and addresses of the private
 """
 import html
 import json
+import os
 import re
 import sys
 from datetime import datetime, timezone
@@ -90,13 +91,15 @@ def write_report(out, started, slow, version, base):
     tests = [json.loads(line) for line in (out / "tests.jsonl").open()]
     clean, version, base = Redactor(), version_of(version), version_of(base)
     counts, groups = count(tests), {}
+    patched = os.environ.get("E2E_PATCHED") == "yes"
     for t in tests:
         groups.setdefault(t["group"], []).append(t)
     failed = counts.get("failed", 0)
     begin = datetime.strptime(started, "%Y-%m-%dT%H:%M:%SZ")
     took = max(t["end"] for t in tests) - begin.replace(tzinfo=timezone.utc).timestamp()
     meta = {"id": out.name, "date": begin.strftime("%Y-%m-%d %H:%M"), "branch": version["branch"],
-            "commit": version["commit"], "counts": counts, "slow": slow == "yes", "took": round(took)}
+            "commit": version["commit"], "counts": counts, "slow": slow == "yes", "took": round(took),
+            **({"patched": True} if patched else {})}
 
     def commit(v):
         if not v["commit"]:
@@ -104,11 +107,13 @@ def write_report(out, started, slow, version, base):
         return f"[`{v['commit'][:8]}`]({REPO}/commit/{v['commit']}) from {v['date']}"
 
     md = [f"<!-- mailcow-tests {json.dumps(meta)} -->",
-          f"# {'❌' if failed else '✅'} mailcow `{version['branch']}`: {words(counts)}", "",
+          f"# {'❌' if failed else '✅'} mailcow `{version['branch']}`{' with patches' if patched else ''}: {words(counts)}", "",
           "| | |", "|---|---|",
           f"| **Tested version** | {version['branch']}, {commit(version)} |"]
     if base["commit"] and base["commit"] != version["commit"]:
         md.append(f"| **Updated from** | {base['tag'] or base['branch']}, {commit(base)} |")
+    if patched:
+        md.append("| **Changed** | with the fixes from [patches](../patches/README.md) |")
     md += [f"| **Run** | {meta['date']} UTC, took {duration(took)}"
            f"{', with backup, restore, reboot and update' if 'Reboot' in groups else ''} |", "",
            "| Area | Result | Time |", "|---|---|---:|"]
@@ -130,7 +135,9 @@ def write_report(out, started, slow, version, base):
         md += ["", "## Known bugs in mailcow", ""]
         for t in bugs:
             md.append(f"- {ICONS[t['outcome']]} **{html.escape(t['title'])}**: {html.escape(t['bug'], quote=False)}"
-                      + (". **Fixed in this version**" if t["outcome"] == "fixed" else ""))
+                      + (". **Fixed " + ("with the patch" if patched else "in this version") + "**"
+                         if t["outcome"] == "fixed" else "")
+                      + (f" → [patch](../patches/{t['patch']}.patch)" if t.get("patch") else ""))
     md += ["", "## All tests", "", "Open a test to see what it did, step by step."]
     for name, items in groups.items():
         c = count(items)
@@ -165,7 +172,7 @@ def table(metas, folder=""):
     for m in metas:
         commit = f"[`{m['commit'][:8]}`]({REPO}/commit/{m['commit']})" if m["commit"] else "(not installed)"
         rows.append(f"| {'❌' if m['counts'].get('failed') else '✅'} | [{m['date']}]({folder}{m['file']}) | "
-                    f"{m['branch']} {commit} | {words(m['counts'])}"
+                    f"{m['branch']} {commit}{' **with patches**' if m.get('patched') else ''} | {words(m['counts'])}"
                     f"{' (full run)' if m['slow'] else ''} | {duration(m['took'])} |")
     return "\n".join(rows)
 
@@ -183,6 +190,8 @@ if __name__ == "__main__":
         print(table(all_metas(sys.argv[2])[:5], "reports/"))
     elif sys.argv[1] == "--tested":
         branch, commit = sys.argv[3:]
-        sys.exit(not any(m["slow"] and (m["branch"], m["commit"]) == (branch, commit) for m in all_metas(sys.argv[2])))
+        # with patches it is not the version that others get
+        sys.exit(not any(m["slow"] and not m.get("patched") and (m["branch"], m["commit"]) == (branch, commit)
+                         for m in all_metas(sys.argv[2])))
     else:
         write_report(Path(sys.argv[1]), *sys.argv[2:])

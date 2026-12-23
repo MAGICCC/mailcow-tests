@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 09:21:06 +0100
+Subject: [PATCH] [Web] Fix a script error for empty lists on the mail page
+
+The API returns {} instead of [] for an empty list. filterByDomain() then stopped
+with "json.forEach is not a function" for aliases, alias domains and resources.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/js/site/mailbox.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/data/web/js/site/mailbox.js b/data/web/js/site/mailbox.js
+index 25e6025..f719134 100644
+--- a/data/web/js/site/mailbox.js
++++ b/data/web/js/site/mailbox.js
+@@ -2456,9 +2456,9 @@ jQuery(function($){
+           .draw();
+       });
+ 
+-    // get all domains
++    // get all domains, an empty list arrives as {}
+     var domains = [];
+-    json.forEach(obj => {
++    (Array.isArray(json) ? json : []).forEach(obj => {
+       Object.entries(obj).forEach(([key, value]) => {
+         if(key === 'domain') {
+           domains.push(value)

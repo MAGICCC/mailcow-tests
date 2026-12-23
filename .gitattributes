@@ -1,0 +1,2 @@
+# exactly as Git made them, some mailcow files have Windows line ends
+patches/*.patch -text

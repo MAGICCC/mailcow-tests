@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 09:21:06 +0100
+Subject: [PATCH] [Web] Remember the chosen language
+
+The cookie with the language was deleted by the next request, because only codes
+with two letters were accepted, but they look like "de-de" now. After the end of
+the session the language of the browser was used again.
+
+The cookie is now valid for all pages. Without a path the browser would keep one
+for / and another one for /admin/, and they could contradict each other.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/inc/prerequisites.inc.php | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/data/web/inc/prerequisites.inc.php b/data/web/inc/prerequisites.inc.php
+index b7ba156..159d26a 100644
+--- a/data/web/inc/prerequisites.inc.php
++++ b/data/web/inc/prerequisites.inc.php
+@@ -188,6 +188,11 @@ $iam_settings = identity_provider('get');
+ // $imap_server = new Server('dovecot', 143, '/imap/tls/novalidate-cert');
+ 
+ // Set language
++// Forget a remembered language that does not exist (any more)
++if (isset($_COOKIE['mailcow_locale']) && !in_array($_COOKIE['mailcow_locale'], array_keys($AVAILABLE_LANGUAGES), true)) {
++  setcookie("mailcow_locale", "", time() - 300, "/");
++  unset($_COOKIE['mailcow_locale']);
++}
+ if (!isset($_SESSION['mailcow_locale']) && !isset($_COOKIE['mailcow_locale'])) {
+   if ($DETECT_LANGUAGE && isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])) {
+     // regex inspired from @GabrielAnderson on http://stackoverflow.com/questions/6038236/http-accept-language
+@@ -256,11 +261,11 @@ if (!isset($_SESSION['mailcow_locale']) && !isset($_COOKIE['mailcow_locale'])) {
+   }
+ }
+ if (isset($_COOKIE['mailcow_locale'])) {
+-  (preg_match('/^[a-z]{2}$/', $_COOKIE['mailcow_locale'])) ? $_SESSION['mailcow_locale'] = $_COOKIE['mailcow_locale'] : setcookie("mailcow_locale", "", time() - 300);
++  $_SESSION['mailcow_locale'] = $_COOKIE['mailcow_locale'];
+ }
+ if (isset($_GET['lang']) && array_key_exists($_GET['lang'], $AVAILABLE_LANGUAGES)) {
+   $_SESSION['mailcow_locale'] = $_GET['lang'];
+-  setcookie("mailcow_locale", $_GET['lang'], time()+30758400); // one year
++  setcookie("mailcow_locale", $_GET['lang'], time()+30758400, "/"); // one year
+ }
+ 
+ /*

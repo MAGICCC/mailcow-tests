@@ -10,7 +10,7 @@ on_client() { lab ssh "$CLIENT_IP" "$@"; }
 # Copies the suite to both VMs and lets the client log in to the mailcow VM. The client needs that for the backup, update
 # and reboot tests. Its key is created on the client and never leaves it.
 sync_vms() {
-  local files="lab.conf setup job tests" pub host
+  local files="lab.conf setup job tests patches" pub host
   tar c --exclude=__pycache__ $files | on_mailcow 'mkdir -p e2e && tar x -C e2e'
   tar c --exclude=__pycache__ $files | on_client 'mkdir -p e2e && tar x -C e2e'
   pub=$(on_client 'mkdir -p -m 700 .ssh; [ -f .ssh/e2e ] || ssh-keygen -q -t ed25519 -N "" -C mailcow-e2e -f .ssh/e2e; cat .ssh/e2e.pub')

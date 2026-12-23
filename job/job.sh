@@ -2,6 +2,7 @@
 # One test run with all its stages. Runs on the client VM as a service, so it goes on if the connection to your PC breaks.
 # Started by run.sh: job.sh ID PREPARE(yes/no/fresh) BRANCH SLOW(yes/no) VERBOSE(yes/no) [pytest arguments...]
 # PREPARE=fresh deletes mailcow and installs it again. $E2E_BASE is the version the long tests start with (default: master)
+# E2E_PATCHED=yes applies the fixes from patches/ first
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 . ./lab.conf
@@ -57,8 +58,11 @@ if [ "$prepare" != no ]; then
     title="Start mailcow${first:+ and switch to $first}"
   fi
   if [ $ok = yes ]; then
-    action "Installation" "$title" mailcow bash e2e/setup/mailcow-vm.sh $first || ok=no
+    action "Installation" "$title" mailcow env E2E_PATCHED="${E2E_PATCHED:-no}" bash e2e/setup/mailcow-vm.sh $first || ok=no
   fi
+fi
+if [ $ok = yes ] && [ "${E2E_PATCHED:-no}" = yes ]; then
+  action "Installation" "Apply the patches" mailcow bash e2e/job/patch.sh || ok=no
 fi
 [ $ok = no ] || copy_api_key
 started_ok=$ok full=$slow; [ $ok = yes ] || slow=no

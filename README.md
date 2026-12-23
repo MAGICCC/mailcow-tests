@@ -15,7 +15,8 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 | ✅ | [2026-12-22 21:45](reports/2026-12-22-214533-staging.md) | staging [`34c581c0`](https://github.com/mailcow/mailcow-dockerized/commit/34c581c05c8b549b4d58b779e42f86d74bd0c5c6) | 109 passed, 2 known bugs (full run) | 21 min |
 <!-- /latest -->
 
-[All reports](reports/README.md). Every report shows each test step by step.
+[All reports](reports/README.md). Every report shows each test step by step. For the bugs found so far there are
+[patches](patches/README.md).
 
 ## What is tested
 
@@ -41,6 +42,7 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 ./run.sh --branch staging             # clean snapshot, then switch mailcow to a branch or tag
 ./run.sh --branch pull/1234/head      # the same for a pull request
 ./run.sh --slow --branch staging      # also backup, restore, reboot and update
+./run.sh --patched --branch staging   # with the fixes from patches/, known bugs should then be gone
 ./run.sh -v                           # show every step
 ./run.sh -k quota                     # only tests with "quota" in the name
 ./run.sh --languages fr,pt -k 5_web   # only the web interface, in French and Portuguese
@@ -124,4 +126,4 @@ def test_two_recipients(peer, alice, bob):
 ```
 
 A test that fails because of a bug in mailcow gets `@pytest.mark.known_bug("what is wrong")`. It then does not fail the
-run, and the report says so when the bug is fixed.
+run, and the report says so when the bug is fixed. With `patch="name"` the report links to `patches/name.patch`.

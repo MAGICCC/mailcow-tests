@@ -15,7 +15,8 @@ def test_everything_is_gone(api):
 
 
 @pytest.mark.known_bug("generate_config.sh leaves DOCKER_COMPOSE_VERSION in mailcow.conf empty. Until update.sh has run "
-                       "once, backup_and_restore.sh refuses to restore: \"Can not read DOCKER_COMPOSE_VERSION\"")
+                       "once, backup_and_restore.sh refuses to restore: \"Can not read DOCKER_COMPOSE_VERSION\"",
+                       patch="restore-after-installation")
 def test_fresh_installation_can_restore(lab):
     """A freshly installed mailcow can restore a backup
 

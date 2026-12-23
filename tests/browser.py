@@ -1,4 +1,5 @@
 """A real Chromium for the tests of the web interface. It runs on the client VM without a screen."""
+import time
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
@@ -137,8 +138,14 @@ class Browser:
 
     def fill(self, css, text):
         field = self.shown(css)
-        field.clear()
-        field.send_keys(text)
+        # a dialog that is still opening takes the cursor away while typing
+        for _ in range(10):
+            field.clear()
+            field.send_keys(text)
+            if field.get_property("value") == text:
+                return
+            time.sleep(0.3)
+        raise AssertionError(f"{css} does not keep what is typed")
 
     def submit(self, css):
         """Clicks a button that loads a new page"""

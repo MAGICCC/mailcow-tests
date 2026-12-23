@@ -204,7 +204,8 @@ def test_security_key(browser, security_key, accounts, role_with_second_factor, 
 
 
 @pytest.mark.known_bug("the cookie with the chosen language is deleted right away: prerequisites.inc.php only accepts "
-                       "codes with two letters, but they look like \"de-de\"")
+                       "codes with two letters, but they look like \"de-de\"",
+                       patch="remember-language")
 def test_language_is_remembered(browser):
     """The language chosen on the login page is kept for the next visit"""
     browser.open("/")
@@ -220,6 +221,10 @@ def test_language_is_remembered(browser):
     browser.open("/")
     step(f"next visit: the page is in {browser.language}")
     assert browser.language == "de-de"
+    browser.open("/admin?lang=fr-fr")
+    browser.open("/")
+    step(f"choose French on the admin page: the user page is in {browser.language}")
+    assert browser.language == "fr-fr"
 
 
 # --- every page in every language ---
@@ -313,7 +318,8 @@ def test_every_page_in_every_language(visits, role):
 
 
 @pytest.mark.known_bug("in Lithuanian one button above the list of mailboxes is so long that the others are pushed out "
-                       "of the page")
+                       "of the page",
+                       patch="mailbox-buttons-too-wide")
 def test_pages_fit_into_the_window(visits):
     """Nothing sticks out of the window in any language, on a PC (1366 px wide) and on a phone (390 px wide)"""
     none_of([f"{language} {page}: {part} too wide" for role in ["not logged in", *ROLES]
@@ -321,7 +327,8 @@ def test_pages_fit_into_the_window(visits):
 
 
 @pytest.mark.known_bug("empty lists come as {} instead of [], the script for the domain filter then stops with "
-                       "\"json.forEach is not a function\" (js/site/mailbox.js)")
+                       "\"json.forEach is not a function\" (js/site/mailbox.js)",
+                       patch="empty-lists")
 def test_empty_lists(browser, api, extra_domain):
     """The mail page of a new domain works while all its lists are still empty"""
     password = new_password()
@@ -338,7 +345,8 @@ def test_empty_lists(browser, api, extra_domain):
 
 @pytest.mark.known_bug("the help about direct access to a mailbox ends in the middle of a sentence, at the first quotation "
                        "mark (templates/user/tab-user-auth.twig does not escape it). A few Turkish texts have backslashes "
-                       "before their quotation marks")
+                       "before their quotation marks",
+                       patch="quotation-marks")
 def test_texts_with_quotation_marks(visits):
     """Texts with quotation marks are shown completely"""
     cut = {}
@@ -350,7 +358,8 @@ def test_texts_with_quotation_marks(visits):
              for page, texts in cut.items() for language, text in list(texts.items())[:1]])
 
 
-@pytest.mark.known_bug("mailcow has no right-to-left layout, the order of mixed Arabic and Latin text is wrong")
+@pytest.mark.known_bug("mailcow has no right-to-left layout, the order of mixed Arabic and Latin text is wrong",
+                       patch="right-to-left")
 def test_right_to_left(visits):
     """Arabic is shown from right to left"""
     directions = {language: look["direction"] for (language, page), look in visits("user").items()
@@ -401,7 +410,8 @@ foreach (explode(' ', $argv[1]) as $language) {
 
 @pytest.mark.known_bug("a few translations have more or misspelled placeholders. When mailcow wants to show such a message, "
                        "all pages stay blank until the language is changed or the session ends. In Romanian that happens "
-                       "after every new alias domain")
+                       "after every new alias domain",
+                       patch="message-placeholders")
 def test_messages_can_be_filled_in(lab, translations):
     """Every translated message accepts the values that mailcow puts into it
 
@@ -415,7 +425,8 @@ def test_messages_can_be_filled_in(lab, translations):
 
 
 @pytest.mark.known_bug("tags like <b> are misspelled or not closed in a few translations, parts of the page are then "
-                       "bold or lack their formatting")
+                       "bold or lack their formatting",
+                       patch="html-tags-in-translations")
 def test_formatting_in_translations(translations):
     """Every translation closes the HTML tags it opens"""
     def wrong(text):

@@ -103,7 +103,8 @@ def test_domain_admin_stays_in_his_domain(api, lab, extra_domain, new_mailbox):
         api.post("delete/domain-admin", ["e2e-admin"], "e2e-admin")
 
 
-@pytest.mark.known_bug("get/mailbox/all/<unknown domain> returns the mailboxes of all domains instead of none")
+@pytest.mark.known_bug("get/mailbox/all/<unknown domain> returns the mailboxes of all domains instead of none",
+                       patch="mailboxes-of-unknown-domain")
 def test_api_unknown_domain_has_no_mailboxes(api, alice):
     """The API lists no mailboxes for a domain that does not exist
 

@@ -108,7 +108,7 @@ wait_for_mailcow() {
   done
 }
 copy_to_mailcow() {
-  tar c --exclude=__pycache__ lab.conf setup job | on_mailcow 'mkdir -p e2e && tar x -C e2e'
+  tar c --exclude=__pycache__ lab.conf setup job patches | on_mailcow 'mkdir -p e2e && tar x -C e2e'
 }
 
 # all of it is read before it starts, because update_suite can replace this file

@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 09:21:06 +0100
+Subject: [PATCH] [Web] Wrap the buttons above the mailboxes if they do not fit
+
+In Lithuanian the button for the allowed protocols is so long that the button to
+add a mailbox was pushed out of the page.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/css/site/mailbox.css | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/data/web/css/site/mailbox.css b/data/web/css/site/mailbox.css
+index 4404bac..feb7ce9 100644
+--- a/data/web/css/site/mailbox.css
++++ b/data/web/css/site/mailbox.css
+@@ -13,6 +13,13 @@
+ .btn-group {
+   width: max-content;
+ }
++.btn-group.d-lg-flex {
++  flex-wrap: wrap;
++  max-width: 100%;
++}
++.btn-group.d-lg-flex > .btn {
++  flex-grow: 0;
++}
+ .footer-add-item {
+   display:block;
+   text-align: center;

@@ -1,0 +1,411 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 09:21:08 +0100
+Subject: [PATCH] [Web] Fix wrong HTML tags in translations
+
+Tags that were misspelled, never closed or closed without being opened. Parts of
+the page were bold because of them or lacked their formatting.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/lang/lang.ar-sa.json | 2 +-
+ data/web/lang/lang.bg-bg.json | 2 +-
+ data/web/lang/lang.cs-cz.json | 4 ++--
+ data/web/lang/lang.da-dk.json | 2 +-
+ data/web/lang/lang.en-gb.json | 2 +-
+ data/web/lang/lang.es-es.json | 2 +-
+ data/web/lang/lang.fi-fi.json | 2 +-
+ data/web/lang/lang.fr-fr.json | 2 +-
+ data/web/lang/lang.hu-hu.json | 2 +-
+ data/web/lang/lang.it-it.json | 2 +-
+ data/web/lang/lang.ko-kr.json | 2 +-
+ data/web/lang/lang.nb-no.json | 2 +-
+ data/web/lang/lang.nl-nl.json | 2 +-
+ data/web/lang/lang.pl-pl.json | 6 +++---
+ data/web/lang/lang.pt-br.json | 4 ++--
+ data/web/lang/lang.ro-ro.json | 4 ++--
+ data/web/lang/lang.si-si.json | 4 ++--
+ data/web/lang/lang.sk-sk.json | 4 ++--
+ data/web/lang/lang.sv-se.json | 2 +-
+ data/web/lang/lang.tr-tr.json | 2 +-
+ data/web/lang/lang.uk-ua.json | 2 +-
+ data/web/lang/lang.vi-vn.json | 2 +-
+ data/web/lang/lang.zh-cn.json | 2 +-
+ data/web/lang/lang.zh-tw.json | 2 +-
+ 24 files changed, 31 insertions(+), 31 deletions(-)
+
+diff --git a/data/web/lang/lang.ar-sa.json b/data/web/lang/lang.ar-sa.json
+index 76ca707..79d6c66 100644
+--- a/data/web/lang/lang.ar-sa.json
++++ b/data/web/lang/lang.ar-sa.json
+@@ -1179,7 +1179,7 @@
+         "transport_dest_format": "تعبير نمطي أو صيغة: example.org، .example.org، *، box@example.org (يمكن فصل قيم متعددة بفواصل)",
+         "transport_maps": "خرائط النقل",
+         "transport_test_rcpt_info": "&#8226; استخدم null@hosted.mailcow.de لاختبار الترحيل إلى وجهة خارجية.",
+-        "transports_hint": "&#8226; إدخال خريطة نقل <b>يتفوق على</b> خريطة النقل المعتمدة على المرسل</b>.<br>\r\n&#8226; تُفضَّل عمليات النقل المبنية على MX.<br>\r\n&#8226; تُتجاهل إعدادات سياسة TLS الصادرة لكل مستخدم ويمكن فرضها فقط عبر إدخالات خريطة سياسة TLS.<br>\r\n&#8226; خدمة النقل للعمليات المعرّفة دائماً \"smtp:\" وبالتالي ستحاول TLS عند توفره. TLS المغلف (SMTPS) غير مدعوم.<br>\r\n&#8226; العناوين المطابقة لـ \"/localhost$/\" تُنقَل دائماً عبر \"local:\"، لذلك لا تنطبق وجهة \"*\" على تلك العناوين.<br>\r\n&#8226; لتحديد بيانات الاعتماد لقفزة تالية مثالية \"[host]:25\"، يستعلم Postfix <b>دائماً</b> عن \"host\" قبل البحث عن \"[host]:25\". هذا السلوك يجعل استخدام \"host\" و\"[host]:25\" في الوقت نفسه مستحيلاً.",
++        "transports_hint": "&#8226; إدخال خريطة نقل <b>يتفوق على</b> خريطة النقل المعتمدة على المرسل.<br>\r\n&#8226; تُفضَّل عمليات النقل المبنية على MX.<br>\r\n&#8226; تُتجاهل إعدادات سياسة TLS الصادرة لكل مستخدم ويمكن فرضها فقط عبر إدخالات خريطة سياسة TLS.<br>\r\n&#8226; خدمة النقل للعمليات المعرّفة دائماً \"smtp:\" وبالتالي ستحاول TLS عند توفره. TLS المغلف (SMTPS) غير مدعوم.<br>\r\n&#8226; العناوين المطابقة لـ \"/localhost$/\" تُنقَل دائماً عبر \"local:\"، لذلك لا تنطبق وجهة \"*\" على تلك العناوين.<br>\r\n&#8226; لتحديد بيانات الاعتماد لقفزة تالية مثالية \"[host]:25\"، يستعلم Postfix <b>دائماً</b> عن \"host\" قبل البحث عن \"[host]:25\". هذا السلوك يجعل استخدام \"host\" و\"[host]:25\" في الوقت نفسه مستحيلاً.",
+         "ui_footer": "التذييل (يُسمح بـ HTML)",
+         "ui_header_announcement": "الإعلانات",
+         "ui_header_announcement_active": "تعيين الإعلان كنشط",
+diff --git a/data/web/lang/lang.bg-bg.json b/data/web/lang/lang.bg-bg.json
+index ed17d06..27a3726 100644
+--- a/data/web/lang/lang.bg-bg.json
++++ b/data/web/lang/lang.bg-bg.json
+@@ -365,7 +365,7 @@
+         "transport_dest_format": "Регулярен израз или синтаксис: example.org, .example.org, *, box@example.org (няколко стойности могат да бъдат разделени с запетая)",
+         "transport_maps": "Карти за транспорт",
+         "transport_test_rcpt_info": "&#8226; Използвайте null@hosted.mailcow.de, за да тествате препращането към чуждестранна дестинация.",
+-        "transports_hint": "&#8226; Записът в картата на транспорта <b>пренарежда</b> запис в картата на транспорт, зависим от изпращач</b>.<br>\r\n&#8226; Транспортите, базирани на MX, се използват предимно.<br>\r\n&#8226; Настройките за политика на TLS на потребителя се игнорират и могат да бъдат приложени само чрез записи в картите на политиката на TLS.<br>\r\n&#8226; Услугата за транспорт за дефинираните транспорти винаги е \"smtp:\" и ще се опита да използва TLS, ако бъде предложена. Wrapped TLS (SMTPS) не се поддържа.<br>\r\n&#8226; Адресите, съвпадащи с \"/localhost$/\", винаги ще бъдат транспортирани през \"local:\", следователно записът \"*\" няма да се приложи към тези адреси.<br>\r\n&#8226; За да определите удостоверения за следващ хоп \"[host]:25\", Postfix <b>винаги</b> заявява за \"host\", преди да търси за \"[host]:25\". Това поведение прави невъзможно да се използват \"host\" и \"[host]:25\" едновременно.",
++        "transports_hint": "&#8226; Записът в картата на транспорта <b>пренарежда</b> запис в картата на транспорт, зависим от изпращач.<br>\r\n&#8226; Транспортите, базирани на MX, се използват предимно.<br>\r\n&#8226; Настройките за политика на TLS на потребителя се игнорират и могат да бъдат приложени само чрез записи в картите на политиката на TLS.<br>\r\n&#8226; Услугата за транспорт за дефинираните транспорти винаги е \"smtp:\" и ще се опита да използва TLS, ако бъде предложена. Wrapped TLS (SMTPS) не се поддържа.<br>\r\n&#8226; Адресите, съвпадащи с \"/localhost$/\", винаги ще бъдат транспортирани през \"local:\", следователно записът \"*\" няма да се приложи към тези адреси.<br>\r\n&#8226; За да определите удостоверения за следващ хоп \"[host]:25\", Postfix <b>винаги</b> заявява за \"host\", преди да търси за \"[host]:25\". Това поведение прави невъзможно да се използват \"host\" и \"[host]:25\" едновременно.",
+         "ui_footer": "Подвал (разрешен е HTML)",
+         "ui_header_announcement": "Обяви",
+         "ui_header_announcement_active": "Задаване на активна обява",
+diff --git a/data/web/lang/lang.cs-cz.json b/data/web/lang/lang.cs-cz.json
+index 1f8440a..1983db5 100644
+--- a/data/web/lang/lang.cs-cz.json
++++ b/data/web/lang/lang.cs-cz.json
+@@ -247,7 +247,7 @@
+         "quarantine_notification_html": "Šablona upozornění:<br><small>Ponechte prázdné, aby se obnovila výchozí šablona.</small>",
+         "quarantine_notification_sender": "Odesílatel upozornění",
+         "quarantine_notification_subject": "Předmět upozornění",
+-        "quarantine_redirect": "<bPřesměrovat všechna upozornění</b> tomuto adresátu:<br><small>Jinak nechtte nevyplněno. <b>Nepodepsáno, nekontrolováno - volte raději jen místní adresáty.</b></small>",
++        "quarantine_redirect": "<b>Přesměrovat všechna upozornění</b> tomuto adresátu:<br><small>Jinak nechtte nevyplněno. <b>Nepodepsáno, nekontrolováno - volte raději jen místní adresáty.</b></small>",
+         "quarantine_release_format": "Formát propuštěných položek",
+         "quarantine_release_format_att": "Jako příloha",
+         "quarantine_release_format_raw": "Nezměněný originál",
+@@ -312,7 +312,7 @@
+         "transport_dest_format": "Formát: example.org, .example.org, *, box@example.org (vícero položek lze oddělit čárkou)",
+         "transport_maps": "Transportní mapy",
+         "transport_test_rcpt_info": "&#8226; K otestování předávání pošty ven použijte null@hosted.mailcow.de.",
+-        "transports_hint": "&#8226; Položka transportní mapy <b>přebíjí</b> transportní mapu podle odesílatele</b>.<br>\n&#8226; Transporty založené na MX mají přednost.<br>\n&#8226; Uživatelské nastavení odchozího TLS se ignoruje a lze je vynutit výhradně mapou TLS pravidel.<br>\n&#8226; Transportní služnou pro tyto transporty je vždy \"smtp:\" a použije se TLS, je-li nabídnuto. Zabalené TLS (SMTPS) se nepodporuje.<br>\n&#8226; Adresy, jež odpovídají výrazu \"/localhost$/\", se vždy předají přes \"local:\", takže nejsou zahrnuty do definice cíle \"*\".<br>\n&#8226; Pro stanovení přihlašovacích údajů dalšího skoku, např. \"[host]:25\", bude Postfix <b>vždy</b> hledat nejdříve \"host\" a teprve pak \"[host]:25\". Kvůli tomu nelze použít současně \"host\" a \"[host]:25\".",
++        "transports_hint": "&#8226; Položka transportní mapy <b>přebíjí</b> transportní mapu podle odesílatele.<br>\n&#8226; Transporty založené na MX mají přednost.<br>\n&#8226; Uživatelské nastavení odchozího TLS se ignoruje a lze je vynutit výhradně mapou TLS pravidel.<br>\n&#8226; Transportní služnou pro tyto transporty je vždy \"smtp:\" a použije se TLS, je-li nabídnuto. Zabalené TLS (SMTPS) se nepodporuje.<br>\n&#8226; Adresy, jež odpovídají výrazu \"/localhost$/\", se vždy předají přes \"local:\", takže nejsou zahrnuty do definice cíle \"*\".<br>\n&#8226; Pro stanovení přihlašovacích údajů dalšího skoku, např. \"[host]:25\", bude Postfix <b>vždy</b> hledat nejdříve \"host\" a teprve pak \"[host]:25\". Kvůli tomu nelze použít současně \"host\" a \"[host]:25\".",
+         "ui_footer": "Pata stránka (HTML povoleno)",
+         "ui_header_announcement": "Oznámení",
+         "ui_header_announcement_active": "Nastavit jako aktivní",
+diff --git a/data/web/lang/lang.da-dk.json b/data/web/lang/lang.da-dk.json
+index c0033e9..91afd12 100644
+--- a/data/web/lang/lang.da-dk.json
++++ b/data/web/lang/lang.da-dk.json
+@@ -281,7 +281,7 @@
+         "to_top": "Tilbage til toppen",
+         "transport_dest_format": "Syntaks: example.org, .example.org, *, box@example.org (flere værdier kan adskilles med komma)",
+         "transport_maps": "Transport Maps",
+-        "transports_hint": "→ En transportkortpost <b>tilsidesætter</b> et afsenderafhængigt transportkort</b>.<br>\r\n→ Indstillinger for udgående TLS-politik pr. Bruger ignoreres og kan kun håndhæves af TLS-politikortposter.<br>\r\n→ Transportservicen for definerede transporter er altid \"smtp:\" og vil derfor prøve TLS, når de tilbydes. Indpakket TLS (SMTPS) understøttes ikke.<br>\r\n→ Adresser, der matcher \"/localhost$/\" vil altid blive transporteret via \"local:\", derfor en \"*\" destination gælder ikke for disse adresser.<br>\r\n→ At bestemme legitimationsoplysninger for et eksemplarisk næste hop \"[host]:25\", Postfix <b>altid</b> forespørgsler til \"host\" inden du søger efter \"[host]:25\". Denne adfærd gør det umuligt at bruge \"host\" og \"[host]:25\" på samme tid.",
++        "transports_hint": "→ En transportkortpost <b>tilsidesætter</b> et afsenderafhængigt transportkort.<br>\r\n→ Indstillinger for udgående TLS-politik pr. Bruger ignoreres og kan kun håndhæves af TLS-politikortposter.<br>\r\n→ Transportservicen for definerede transporter er altid \"smtp:\" og vil derfor prøve TLS, når de tilbydes. Indpakket TLS (SMTPS) understøttes ikke.<br>\r\n→ Adresser, der matcher \"/localhost$/\" vil altid blive transporteret via \"local:\", derfor en \"*\" destination gælder ikke for disse adresser.<br>\r\n→ At bestemme legitimationsoplysninger for et eksemplarisk næste hop \"[host]:25\", Postfix <b>altid</b> forespørgsler til \"host\" inden du søger efter \"[host]:25\". Denne adfærd gør det umuligt at bruge \"host\" og \"[host]:25\" på samme tid.",
+         "ui_footer": "Sidefod (HTML tilladt)",
+         "ui_header_announcement": "Meddelelser",
+         "ui_header_announcement_active": "Indstil meddelelse aktiv",
+diff --git a/data/web/lang/lang.en-gb.json b/data/web/lang/lang.en-gb.json
+index 63ff170..1d1c128 100644
+--- a/data/web/lang/lang.en-gb.json
++++ b/data/web/lang/lang.en-gb.json
+@@ -564,7 +564,7 @@
+         "transport_dest_format": "Regex or syntax: example.org, .example.org, *, box@example.org (multiple values can be comma-separated)",
+         "transport_maps": "Transport Maps",
+         "transport_test_rcpt_info": "&#8226; Use null@hosted.mailcow.de to test relaying to a foreign destination.",
+-        "transports_hint": "&#8226; A transport map entry <b>overrules</b> a sender-dependent transport map</b>.<br>\r\n&#8226; MX-based transports are preferably used.<br>\r\n&#8226; Outbound TLS policy settings per-user are ignored and can only be enforced by TLS policy map entries.<br>\r\n&#8226; The transport service for defined transports is always \"smtp:\" and will therefore try TLS when offered. Wrapped TLS (SMTPS) is not supported.<br>\r\n&#8226; Addresses matching \"/localhost$/\" will always be transported via \"local:\", therefore a \"*\" destination will not apply to those addresses.<br>\r\n&#8226; To determine credentials for an exemplary next hop \"[host]:25\", Postfix <b>always</b> queries for \"host\" before searching for \"[host]:25\". This behavior makes it impossible to use \"host\" and \"[host]:25\" at the same time.",
++        "transports_hint": "&#8226; A transport map entry <b>overrules</b> a sender-dependent transport map.<br>\r\n&#8226; MX-based transports are preferably used.<br>\r\n&#8226; Outbound TLS policy settings per-user are ignored and can only be enforced by TLS policy map entries.<br>\r\n&#8226; The transport service for defined transports is always \"smtp:\" and will therefore try TLS when offered. Wrapped TLS (SMTPS) is not supported.<br>\r\n&#8226; Addresses matching \"/localhost$/\" will always be transported via \"local:\", therefore a \"*\" destination will not apply to those addresses.<br>\r\n&#8226; To determine credentials for an exemplary next hop \"[host]:25\", Postfix <b>always</b> queries for \"host\" before searching for \"[host]:25\". This behavior makes it impossible to use \"host\" and \"[host]:25\" at the same time.",
+         "ui_footer": "Footer (HTML allowed)",
+         "ui_header_announcement": "Announcements",
+         "ui_header_announcement_active": "Set announcement active",
+diff --git a/data/web/lang/lang.es-es.json b/data/web/lang/lang.es-es.json
+index 15f8032..498cab8 100644
+--- a/data/web/lang/lang.es-es.json
++++ b/data/web/lang/lang.es-es.json
+@@ -244,7 +244,7 @@
+         "title_name": "\"mailcow UI\" (título de la página)",
+         "to_top": "Regresar al principio",
+         "transport_maps": "Mapa de rutas de transporte",
+-        "transports_hint": "→ Una entrada del ruta de transporte <b> anula </b> la regla de host de reenvío dependiente del remitente</b>.<br>\r\n→ La configuración de la política saliente de TLS por usuario se ignora y solo puede ser aplicada por las entradas del mapa de políticas TLS.<br>\r\n→ El servicio de transporte es siempre <em>smtp:</em><br>\r\n→ Las direcciones que coincidan con \"/localhost$/\" siempre se transportarán a través de \"local:\", por lo tanto, un destino \"*\" no se aplicará a esas direcciones.<br>\r\n→ Para determinar las credenciales para el siguiente destino \"[host]:25\", Postfix <b>siempre</b> busca \"host\" antes de buscar \"[host]:25\". Este comportamiento hace que sea imposible utilizar \"host\" y \"[host]:25\" al mismo tiempo.",
++        "transports_hint": "→ Una entrada del ruta de transporte <b> anula </b> la regla de host de reenvío dependiente del remitente.<br>\r\n→ La configuración de la política saliente de TLS por usuario se ignora y solo puede ser aplicada por las entradas del mapa de políticas TLS.<br>\r\n→ El servicio de transporte es siempre <em>smtp:</em><br>\r\n→ Las direcciones que coincidan con \"/localhost$/\" siempre se transportarán a través de \"local:\", por lo tanto, un destino \"*\" no se aplicará a esas direcciones.<br>\r\n→ Para determinar las credenciales para el siguiente destino \"[host]:25\", Postfix <b>siempre</b> busca \"host\" antes de buscar \"[host]:25\". Este comportamiento hace que sea imposible utilizar \"host\" y \"[host]:25\" al mismo tiempo.",
+         "ui_texts": "Etiquetas y textos de UI",
+         "unban_pending": "Desbloqueo pendiente",
+         "unchanged_if_empty": "Si no hay cambios déjalo en blanco",
+diff --git a/data/web/lang/lang.fi-fi.json b/data/web/lang/lang.fi-fi.json
+index d05c33d..31fa3bd 100644
+--- a/data/web/lang/lang.fi-fi.json
++++ b/data/web/lang/lang.fi-fi.json
+@@ -244,7 +244,7 @@
+         "to_top": "Takaisin alkuun",
+         "transport_dest_format": "Syntaksi: example.org,. example.org, *, box@example.org (useita arvoja voidaan erottaa pilkulla)",
+         "transport_maps": "Kuljetus kartat",
+-        "transports_hint": "→ Kuljetuskartta <b>kumoaa</b> lähettäjäriippuvainen kuljetuskartan</b>.<br>\r\n→ Lähtevät TLS-käytäntöasetukset käyttäjän kohdalla jätetään huomioimatta, ja ne voidaan panna täytäntöön vain TLS-käytäntökarttatietueilla<br>\r\n→ Määritettyjen kuljetusten kuljetuspalvelu on aina \"smtp:\".<br>\r\n→ Osoitteet vastaavat \"/localhost$/\" kuljetetaan aina \"local:\", siksi \"*\" määränpäätä ei sovelleta näihin osoitteisiin.<br>\r\n→ Seuraavan hypyn esimerkkitietojen määrittäminen \"[host]:25\", Postfix <b>aina</b> kyselee \"host\" ennen etsimistä \"[host]:25\". Tämä käyttäytyminen tekee käytöstä mahdotonta \"host\" ja \"[host]:25\" samaan aikaan.",
++        "transports_hint": "→ Kuljetuskartta <b>kumoaa</b> lähettäjäriippuvainen kuljetuskartan.<br>\r\n→ Lähtevät TLS-käytäntöasetukset käyttäjän kohdalla jätetään huomioimatta, ja ne voidaan panna täytäntöön vain TLS-käytäntökarttatietueilla<br>\r\n→ Määritettyjen kuljetusten kuljetuspalvelu on aina \"smtp:\".<br>\r\n→ Osoitteet vastaavat \"/localhost$/\" kuljetetaan aina \"local:\", siksi \"*\" määränpäätä ei sovelleta näihin osoitteisiin.<br>\r\n→ Seuraavan hypyn esimerkkitietojen määrittäminen \"[host]:25\", Postfix <b>aina</b> kyselee \"host\" ennen etsimistä \"[host]:25\". Tämä käyttäytyminen tekee käytöstä mahdotonta \"host\" ja \"[host]:25\" samaan aikaan.",
+         "ui_footer": "Alatunniste (HTML sallittu)",
+         "ui_texts": "Käyttöliittymä etiketit ja tekstit",
+         "unban_pending": "unbanned odottamassa",
+diff --git a/data/web/lang/lang.fr-fr.json b/data/web/lang/lang.fr-fr.json
+index 2fabd7a..f064dea 100644
+--- a/data/web/lang/lang.fr-fr.json
++++ b/data/web/lang/lang.fr-fr.json
+@@ -288,7 +288,7 @@
+         "to_top": "Retour en haut",
+         "transport_dest_format": "Syntaxe : example.org, .example.org, *, box@example.org (les valeurs multiples peuvent être séparées par des virgules)",
+         "transport_maps": "Plans de transport",
+-        "transports_hint": "→ Une entrée de carte de transport <b>annule</b> une carte de transport dépendante de l’expéditeur</b>.<br>\n→ Les transports basés sur le MX sont préférables.<br>\n→ Les paramètres de politique TLS sortants par utilisateur sont ignorés et ne peuvent être appliqués que par les entrées de carte de politique TLS.<br>\n→ Pour chaque transports défini, le servie de transports sera « smtp: », TLS sera essayé lorsque disponible. Le Wrapped TLS (SMTPS) n’est pas pris en charge.<br>\n→ Les adresses qui correspondent à « /localhost$/ » seront toujours transportées via « local: », donc une destination « * » ne s'applique pas à ces adresses.<br>\n→ Pour déterminer les informations d'identification dans l'exemple suivant « [host]:25 », Postfix va <b>toujours</b> faire une requête pour « host » avant de chercher « [host]:25 ». Ce comportement rend impossible l’utilisation de « host » et « [host]:25 » en même temps.",
++        "transports_hint": "→ Une entrée de carte de transport <b>annule</b> une carte de transport dépendante de l’expéditeur.<br>\n→ Les transports basés sur le MX sont préférables.<br>\n→ Les paramètres de politique TLS sortants par utilisateur sont ignorés et ne peuvent être appliqués que par les entrées de carte de politique TLS.<br>\n→ Pour chaque transports défini, le servie de transports sera « smtp: », TLS sera essayé lorsque disponible. Le Wrapped TLS (SMTPS) n’est pas pris en charge.<br>\n→ Les adresses qui correspondent à « /localhost$/ » seront toujours transportées via « local: », donc une destination « * » ne s'applique pas à ces adresses.<br>\n→ Pour déterminer les informations d'identification dans l'exemple suivant « [host]:25 », Postfix va <b>toujours</b> faire une requête pour « host » avant de chercher « [host]:25 ». Ce comportement rend impossible l’utilisation de « host » et « [host]:25 » en même temps.",
+         "ui_footer": "Pied de page (HTML autorisé)",
+         "ui_header_announcement": "Annonces",
+         "ui_header_announcement_active": "Définir l’annonce active",
+diff --git a/data/web/lang/lang.hu-hu.json b/data/web/lang/lang.hu-hu.json
+index aaa8c70..9980543 100644
+--- a/data/web/lang/lang.hu-hu.json
++++ b/data/web/lang/lang.hu-hu.json
+@@ -276,7 +276,7 @@
+         "task": "Feladat",
+         "transport_maps": "Szállítási térképek",
+         "transport_test_rcpt_info": "&#8226; Használja a null@hosted.mailcow.de címet a külföldi célra történő továbbítás teszteléséhez.",
+-        "transports_hint": "&#8226; Egy szállítási térkép bejegyzés <b>felülírja</b> a feladófüggő szállítási térképet</b>.<br>\r\n&#8226; Az MX-alapú szállítások előnyben részesítettek.<br>\r\n&#8226; A felhasználónkénti kimenő TLS-szabályzati beállítások figyelmen kívül hagyódnak, és csak a TLS-szabályzati térkép bejegyzései kényszeríthetik ki őket.<br>\r\n&#8226; A definiált szállításokhoz a szállítási szolgáltatás mindig \"smtp:\" és ezért megpróbálja a TLS-t, ha felajánlják. A becsomagolt TLS (SMTPS) nem támogatott.<br>\r\n&#8226; A \"/localhost$/\"-nek megfelelő címek mindig \"local:\"-on keresztül lesznek szállítva, ezért a \"*\" cél nem vonatkozik ezekre a címekre.<br>\r\n&#8226; A hitelesítő adatok meghatározásához egy példa következő ugráshoz \"[host]:25\", a Postfix <b>mindig</b> lekérdezi a \"host\"-ot, mielőtt a \"[host]:25\"-re keresne. Ez a viselkedés lehetetlenné teszi a \"host\" és a \"[host]:25\" egyidejű használatát.",
++        "transports_hint": "&#8226; Egy szállítási térkép bejegyzés <b>felülírja</b> a feladófüggő szállítási térképet.<br>\r\n&#8226; Az MX-alapú szállítások előnyben részesítettek.<br>\r\n&#8226; A felhasználónkénti kimenő TLS-szabályzati beállítások figyelmen kívül hagyódnak, és csak a TLS-szabályzati térkép bejegyzései kényszeríthetik ki őket.<br>\r\n&#8226; A definiált szállításokhoz a szállítási szolgáltatás mindig \"smtp:\" és ezért megpróbálja a TLS-t, ha felajánlják. A becsomagolt TLS (SMTPS) nem támogatott.<br>\r\n&#8226; A \"/localhost$/\"-nek megfelelő címek mindig \"local:\"-on keresztül lesznek szállítva, ezért a \"*\" cél nem vonatkozik ezekre a címekre.<br>\r\n&#8226; A hitelesítő adatok meghatározásához egy példa következő ugráshoz \"[host]:25\", a Postfix <b>mindig</b> lekérdezi a \"host\"-ot, mielőtt a \"[host]:25\"-re keresne. Ez a viselkedés lehetetlenné teszi a \"host\" és a \"[host]:25\" egyidejű használatát.",
+         "ui_footer": "Lábléc (HTML engedélyezett)",
+         "ui_header_announcement": "Közlemények",
+         "ui_header_announcement_active": "Közlemény beállítása aktívra",
+diff --git a/data/web/lang/lang.it-it.json b/data/web/lang/lang.it-it.json
+index d00c544..55fae22 100644
+--- a/data/web/lang/lang.it-it.json
++++ b/data/web/lang/lang.it-it.json
+@@ -303,7 +303,7 @@
+         "transport_dest_format": "Regex or syntax: example.org, .example.org, *, box@example.org (multiple values can be comma-separated)",
+         "transport_maps": "Transport Maps",
+         "transport_test_rcpt_info": "&#8226; Use null@hosted.mailcow.de to test relaying to a foreign destination.",
+-        "transports_hint": "&#8226; A transport map entry <b>overrules</b> a sender-dependent transport map</b>.<br>\r\n&#8226; MX-based transports are preferably used.<br>\r\n&#8226; Outbound TLS policy settings per-user are ignored and can only be enforced by TLS policy map entries.<br>\r\n&#8226; The transport service for defined transports is always \"smtp:\" and will therefore try TLS when offered. Wrapped TLS (SMTPS) is not supported.<br>\r\n&#8226; Addresses matching \"/localhost$/\" will always be transported via \"local:\", therefore a \"*\" destination will not apply to those addresses.<br>\r\n&#8226; To determine credentials for an exemplary next hop \"[host]:25\", Postfix <b>always</b> queries for \"host\" before searching for \"[host]:25\". This behavior makes it impossible to use \"host\" and \"[host]:25\" at the same time.",
++        "transports_hint": "&#8226; A transport map entry <b>overrules</b> a sender-dependent transport map.<br>\r\n&#8226; MX-based transports are preferably used.<br>\r\n&#8226; Outbound TLS policy settings per-user are ignored and can only be enforced by TLS policy map entries.<br>\r\n&#8226; The transport service for defined transports is always \"smtp:\" and will therefore try TLS when offered. Wrapped TLS (SMTPS) is not supported.<br>\r\n&#8226; Addresses matching \"/localhost$/\" will always be transported via \"local:\", therefore a \"*\" destination will not apply to those addresses.<br>\r\n&#8226; To determine credentials for an exemplary next hop \"[host]:25\", Postfix <b>always</b> queries for \"host\" before searching for \"[host]:25\". This behavior makes it impossible to use \"host\" and \"[host]:25\" at the same time.",
+         "ui_footer": "Footer (HTML consentito)",
+         "ui_header_announcement": "Annunci",
+         "ui_header_announcement_active": "Attiva annuncio",
+diff --git a/data/web/lang/lang.ko-kr.json b/data/web/lang/lang.ko-kr.json
+index d5f3c0e..2f6f052 100644
+--- a/data/web/lang/lang.ko-kr.json
++++ b/data/web/lang/lang.ko-kr.json
+@@ -274,7 +274,7 @@
+         "to_top": "맨 위로 돌아가기",
+         "transport_dest_format": "구문: example.org, .example.org, *, box@example.org (쉼표로 구분됨)",
+         "transport_maps": "전송 맵",
+-        "transports_hint": "→ A transport map entry <b>overrules</b> a sender-dependent transport map</b>.<br>\r\n→ Outbound TLS policy settings per-user are ignored and can only be enforced by TLS policy map entries.<br>\r\n→ The transport service for defined transports is always \"smtp:\" and will therefore try TLS when offered. Wrapped TLS (SMTPS) is not supported.<br>\r\n→ Addresses matching \"/localhost$/\" will always be transported via \"local:\", therefore a \"*\" destination will not apply to those addresses.<br>\r\n→ To determine credentials for an exemplary next hop \"[host]:25\", Postfix <b>always</b> queries for \"host\" before searching for \"[host]:25\". This behavior makes it impossible to use \"host\" and \"[host]:25\" at the same time.",
++        "transports_hint": "→ A transport map entry <b>overrules</b> a sender-dependent transport map.<br>\r\n→ Outbound TLS policy settings per-user are ignored and can only be enforced by TLS policy map entries.<br>\r\n→ The transport service for defined transports is always \"smtp:\" and will therefore try TLS when offered. Wrapped TLS (SMTPS) is not supported.<br>\r\n→ Addresses matching \"/localhost$/\" will always be transported via \"local:\", therefore a \"*\" destination will not apply to those addresses.<br>\r\n→ To determine credentials for an exemplary next hop \"[host]:25\", Postfix <b>always</b> queries for \"host\" before searching for \"[host]:25\". This behavior makes it impossible to use \"host\" and \"[host]:25\" at the same time.",
+         "ui_footer": "footer (HTML 허용)",
+         "ui_header_announcement": "공지 사항",
+         "ui_header_announcement_active": "공지 사항 활성화",
+diff --git a/data/web/lang/lang.nb-no.json b/data/web/lang/lang.nb-no.json
+index aa791f3..f852db7 100644
+--- a/data/web/lang/lang.nb-no.json
++++ b/data/web/lang/lang.nb-no.json
+@@ -95,7 +95,7 @@
+         "relayhosts_hint": "Definer sender-avhengige transportmetoder for å kunne velge dem i domenekonfigurasjonsdialogen<br>\n  Transportmetoden er alltid \"smtp:\" og vil derfor forsøke TLS når tilbudt. Innpakket TLS (SMTPS) er ikke støttet. En brukers individuelle utgående TLS-policyinnstilling tas til etterretning.<br>\n  Gjelder for valgte domener inkludert alias-domener.",
+         "rspamd_global_filters_regex": "Navnene forklarer deres mening. Alt innhold må inneholde gyldige regulære utstrykk etter formatet \"/mønster/alternativer\" (f.eks. <code>/.+@domain\\.tld/i</code>).<br>\n  Selv om grove sjekkrutiner kjøres for hver linje regex, kan funksjonaliteten i Rspamd bli ødelagt dersom den ikke klarer å lese syntakset riktig.<br>\n  Rspamd vil forsøke å lese innholdet når det endres. Hvis du opplever problemer, <a href=\"\" data-toggle=\"modal\" data-container=\"rspamd-mailcow\" data-target=\"#RestartContainer\">start Rspamd på nytt</a> for å tvinge ny innlesing av mappingene.<br>Svartelistede elementer er ekskluderte fra karantene.",
+         "transport_test_rcpt_info": "&#8226; Bruk null@hosted.mailcow.de for å teste videresending til en ekstern destinasjon.",
+-        "transports_hint": "&#8226; En transportmapping <b>overstyrer</b> en sender-avhengig transportmapping</b>.<br>\n&#8226; MX-baserte transportmappinger er foretrukket brukt.<br>\n&#8226; Utgående TLS-policyinnstillinger per-bruker blir ignorert og kan kun tvinges via TLS-policymappinger.<br>\n&#8226; Transporttjenesten for definerte transportmetoder er alltid \"smtp:\" og vil derfor forsøke TLS når tilbudt. Innpakket TLS (SMTPS) støttes ikke.<br>\n&#8226; Adresser som matcher \"/localhost$/\" vil alltid sendes via \"local:\", derfor vil en \"*\"-destinasjon ikke gjelde disse adressene.<br>\n&#8226; For å bestemme identifikasjon for et eksempelvis neste hopp \"[host]:25\", vil Postfix <b>alltid</b> sende en forespørsel for \"host\" før den søker etter \"[host]:25\". Denne oppførselen gjør det umulig å bruke både \"host\" og \"[host]:25\" samtidig.",
++        "transports_hint": "&#8226; En transportmapping <b>overstyrer</b> en sender-avhengig transportmapping.<br>\n&#8226; MX-baserte transportmappinger er foretrukket brukt.<br>\n&#8226; Utgående TLS-policyinnstillinger per-bruker blir ignorert og kan kun tvinges via TLS-policymappinger.<br>\n&#8226; Transporttjenesten for definerte transportmetoder er alltid \"smtp:\" og vil derfor forsøke TLS når tilbudt. Innpakket TLS (SMTPS) støttes ikke.<br>\n&#8226; Adresser som matcher \"/localhost$/\" vil alltid sendes via \"local:\", derfor vil en \"*\"-destinasjon ikke gjelde disse adressene.<br>\n&#8226; For å bestemme identifikasjon for et eksempelvis neste hopp \"[host]:25\", vil Postfix <b>alltid</b> sende en forespørsel for \"host\" før den søker etter \"[host]:25\". Denne oppførselen gjør det umulig å bruke både \"host\" og \"[host]:25\" samtidig.",
+         "regex_maps": "Regex-mappinger",
+         "relay_from": "\"Fra:\"-adresse",
+         "relay_rcpt": "\"Til:\"-adresse",
+diff --git a/data/web/lang/lang.nl-nl.json b/data/web/lang/lang.nl-nl.json
+index 624e9e6..6e95072 100644
+--- a/data/web/lang/lang.nl-nl.json
++++ b/data/web/lang/lang.nl-nl.json
+@@ -891,7 +891,7 @@
+         "running": "Wordt uitgevoerd",
+         "set_postfilter": "Stel in als nafilter",
+         "set_prefilter": "Stel in als voorfilter",
+-        "sieve_info": "Het is mogelijk om meerdere filters per gebruiker in te stellen, maar er kan slechts één voorfilter en één nafilter tegelijkertijd actief zijn.<br>Elk filter zal in de aangegeven volgorde worden verwerkt. Noch een mislukt script, noch een gespecificeerde \"keep;\" zal de verwerking van volgende scripts stoppen. Bij wijzigingen aan globale filters zal Dovecot herstart worden.<br><br>Globaal voorfilter</a> → Voorfilter → Gebruikersscripts → Nafilter → Globaal nafilter",
++        "sieve_info": "Het is mogelijk om meerdere filters per gebruiker in te stellen, maar er kan slechts één voorfilter en één nafilter tegelijkertijd actief zijn.<br>Elk filter zal in de aangegeven volgorde worden verwerkt. Noch een mislukt script, noch een gespecificeerde \"keep;\" zal de verwerking van volgende scripts stoppen. Bij wijzigingen aan globale filters zal Dovecot herstart worden.<br><br>Globaal voorfilter → Voorfilter → Gebruikersscripts → Nafilter → Globaal nafilter",
+         "sieve_preset_1": "Weiger mail met mogelijk schadelijke bestandstypes",
+         "sieve_preset_2": "Markeer de mail van een specifieke afzender altijd als gelezen",
+         "sieve_preset_3": "Verwijder en stop het filterproces",
+diff --git a/data/web/lang/lang.pl-pl.json b/data/web/lang/lang.pl-pl.json
+index 2891b48..94f940a 100644
+--- a/data/web/lang/lang.pl-pl.json
++++ b/data/web/lang/lang.pl-pl.json
+@@ -293,7 +293,7 @@
+         "oauth2_add_client": "Dodaj klienta OAuth2",
+         "oauth2_client_id": "ID klienta",
+         "oauth2_client_secret": "Sekret klienta",
+-        "oauth2_info": "Implementacja OAuth2 obsługuje typ grantu \"Kod autoryzacji\" i wydaje tokeny odświeżania.<br>\nSerwer automatycznie wydaje również nowe tokeny odświeżania, po użyciu tokena odświeżania.<br><br>\n&#8226; Domyślnym zakresem jest <i>profil</i>. Tylko użytkownicy skrzynek pocztowych mogą być uwierzytelniani w OAuth2. Jeśli parametr zakresu zostanie pominięty, wraca do <i>profil</i>.<br>\n\nParametr <i>state</i> musi zostać wysłany przez klienta w ramach żądania autoryzacji.<br><br>>\nŚcieżki zapytań do API OAuth2: <br>\n<ul>\nPunkt końcowy autoryzacji\n<code>/oauth/authorize</code></li> <li>Token endpoint: <code>/oauth/token</code></li> <li>Resource page: <code>/oauth/profile</code></li>\n</ul>\nRegeneracja tajemnicy klienta nie spowoduje wygaśnięcia istniejących kodów autoryzacyjnych, ale nie odnowi ich tokena.<br><br>\nOdwołanie tokenów klienta spowoduje natychmiastowe zakończenie wszystkich aktywnych sesji. Wszyscy klienci muszą się ponownie uwierzytelnić.",
++        "oauth2_info": "Implementacja OAuth2 obsługuje typ grantu \"Kod autoryzacji\" i wydaje tokeny odświeżania.<br>\nSerwer automatycznie wydaje również nowe tokeny odświeżania, po użyciu tokena odświeżania.<br><br>\n&#8226; Domyślnym zakresem jest <i>profil</i>. Tylko użytkownicy skrzynek pocztowych mogą być uwierzytelniani w OAuth2. Jeśli parametr zakresu zostanie pominięty, wraca do <i>profil</i>.<br>\n\nParametr <i>state</i> musi zostać wysłany przez klienta w ramach żądania autoryzacji.<br><br>\nŚcieżki zapytań do API OAuth2: <br>\n<ul>\n<li>Punkt końcowy autoryzacji: <code>/oauth/authorize</code></li> <li>Token endpoint: <code>/oauth/token</code></li> <li>Resource page: <code>/oauth/profile</code></li>\n</ul>\nRegeneracja tajemnicy klienta nie spowoduje wygaśnięcia istniejących kodów autoryzacyjnych, ale nie odnowi ich tokena.<br><br>\nOdwołanie tokenów klienta spowoduje natychmiastowe zakończenie wszystkich aktywnych sesji. Wszyscy klienci muszą się ponownie uwierzytelnić.",
+         "oauth2_redirect_uri": "Przekieruj URI",
+         "oauth2_renew_secret": "Wygeneruj sekret nowego klienta",
+         "oauth2_revoke_tokens": "Unieważnij wszystkie tokeny klienta",
+@@ -376,7 +376,7 @@
+         "transport_dest_format": "Regex lub syntax: example.org, .example.org, *, box@example.org(wiele wartości można rozdzielić przecinkami)",
+         "transport_maps": "Mapy transportu",
+         "transport_test_rcpt_info": "&#8226; Użyj null@hosted.mailcow.de aby przetestować przekazywanie do nieznanego miejsca docelowego.",
+-        "transports_hint": "&#8226; Wpis mapy transportowej <b>overrules</b> mapa transportowa zależna od nadawcy</b>.<br>\nNajlepiej stosować transporty oparte na MX &#8226;.<br>\nUstawienia zasad Outbound TLS dotyczące użytkownika są ignorowane i mogą być egzekwowane tylko przez wpisy mapy zasad TLS\n&#8226; Usługa transportu dla zdefiniowanych transportów jest zawsze \"smtp:\" i dlatego uruchomi TLS, gdy będzie oferowana. Wrapped TLS (SMTPS) nie jest obsługiwany.<br>\nAdresy pasujące do \"/localhost$/\" będą zawsze transportowane przez \"lokalne:\", dlatego miejsce docelowe \"*\" nie będzie miało zastosowania do tych adresów.<br>\n&#8226; Aby określić poświadczenia dla przykładowego następnego hopa \"[host]:25\", Postfix <b>zawsze</b> kolejkuje zapytania o \"host\" przed wyszukaniem \"[host]:25\". Takie zachowanie uniemożliwia jednoczesne użycie \"host\" i \"[host]:25.",
++        "transports_hint": "&#8226; Wpis mapy transportowej <b>overrules</b> mapa transportowa zależna od nadawcy.<br>\nNajlepiej stosować transporty oparte na MX &#8226;.<br>\nUstawienia zasad Outbound TLS dotyczące użytkownika są ignorowane i mogą być egzekwowane tylko przez wpisy mapy zasad TLS\n&#8226; Usługa transportu dla zdefiniowanych transportów jest zawsze \"smtp:\" i dlatego uruchomi TLS, gdy będzie oferowana. Wrapped TLS (SMTPS) nie jest obsługiwany.<br>\nAdresy pasujące do \"/localhost$/\" będą zawsze transportowane przez \"lokalne:\", dlatego miejsce docelowe \"*\" nie będzie miało zastosowania do tych adresów.<br>\n&#8226; Aby określić poświadczenia dla przykładowego następnego hopa \"[host]:25\", Postfix <b>zawsze</b> kolejkuje zapytania o \"host\" przed wyszukaniem \"[host]:25\". Takie zachowanie uniemożliwia jednoczesne użycie \"host\" i \"[host]:25.",
+         "ui_footer": "Stopka (dozwolone HTML)",
+         "ui_header_announcement": "Ogłoszenia",
+         "ui_header_announcement_active": "Ustaw ogłoszenie jako aktywne",
+@@ -1011,7 +1011,7 @@
+         "dry": "Symulacja synchronizacji",
+         "subfolder2": "Synchronizuj do podfolderu w skrzynce<br><small>(pusty = nie używaj subfolderu)</small>",
+         "mins_interval": "Zakres pobierania (minuty)",
+-        "maxage": "Maksymalny wiek wiadomości, liczony w dniach, które będą pobierane ze zdalnego<br><small>(0 = pomiń wiek>",
++        "maxage": "Maksymalny wiek wiadomości, liczony w dniach, które będą pobierane ze zdalnego<br><small>(0 = pomiń wiek)</small>",
+         "exclude": "Wyklucz obiekty (regex)",
+         "automap": "Spróbuj automatycznie mapować foldery (\"Wysłane elementy\", \"Wysłane\" => \"Wysłane\" itp.)",
+         "delete1": "Usuń ze źródła po zakończeniu",
+diff --git a/data/web/lang/lang.pt-br.json b/data/web/lang/lang.pt-br.json
+index 5e9e4b2..b90ed50 100644
+--- a/data/web/lang/lang.pt-br.json
++++ b/data/web/lang/lang.pt-br.json
+@@ -328,7 +328,7 @@
+         "transport_dest_format": "Regex ou sintaxe: example.org, .example.org, *, box@example.org (vários valores podem ser separados por vírgula)",
+         "transport_maps": "Mapas de transporte",
+         "transport_test_rcpt_info": "• Use null@hosted.mailcow.de para testar a retransmissão para um destino estrangeiro.",
+-        "transports_hint": "• Uma entrada no mapa de transporte <b>anula um mapa de</b> transporte dependente do remetente</b>. <br>\r\n• Os transportes baseados em MX são preferencialmente usados. <br>\r\n• As configurações de política de TLS de saída por usuário são ignoradas e só podem ser aplicadas por entradas do mapa de políticas de TLS. <br>\r\n• O serviço de transporte para transportes definidos é sempre “smtp:” e, portanto, tentará o TLS quando oferecido. O Wrapped TLS (SMTPS) não é suportado. <br>\r\n• Endereços correspondentes a “/localhost$/” sempre serão transportados via “local:”, portanto, um destino “*” não se aplicará a esses endereços. <br>\r\n• Para determinar as credenciais para um próximo salto exemplar “[host] :25\", o Postfix <b>sempre</b> consulta por “host” antes de pesquisar por “[host] :25\". Esse comportamento impossibilita o uso de “host” e “[host] :25\" ao mesmo tempo.",
++        "transports_hint": "• Uma entrada no mapa de transporte <b>anula um mapa de</b> transporte dependente do remetente. <br>\r\n• Os transportes baseados em MX são preferencialmente usados. <br>\r\n• As configurações de política de TLS de saída por usuário são ignoradas e só podem ser aplicadas por entradas do mapa de políticas de TLS. <br>\r\n• O serviço de transporte para transportes definidos é sempre “smtp:” e, portanto, tentará o TLS quando oferecido. O Wrapped TLS (SMTPS) não é suportado. <br>\r\n• Endereços correspondentes a “/localhost$/” sempre serão transportados via “local:”, portanto, um destino “*” não se aplicará a esses endereços. <br>\r\n• Para determinar as credenciais para um próximo salto exemplar “[host] :25\", o Postfix <b>sempre</b> consulta por “host” antes de pesquisar por “[host] :25\". Esse comportamento impossibilita o uso de “host” e “[host] :25\" ao mesmo tempo.",
+         "ui_footer": "Rodapé (HTML permitido)",
+         "ui_header_announcement": "Anúncios",
+         "ui_header_announcement_active": "Definir anúncio ativo",
+@@ -1371,7 +1371,7 @@
+         "spamfilter_yellow": "Amarelo: esta mensagem pode ser spam, será marcada como spam e movida para sua pasta de lixo eletrônico",
+         "status": "Status",
+         "tag_handling": "Definir o tratamento para e-mails marcados",
+-        "tag_help_example": "Exemplo de endereço de e-mail com tag: eu+Facebook</b>@exemplo.org",
++        "tag_help_example": "Exemplo de endereço de e-mail com tag: eu<b>+Facebook</b>@exemplo.org",
+         "tag_help_explain": "Na subpasta: uma nova subpasta com o nome da tag será criada abaixo da CAIXA DE ENTRADA (“Caixa de entrada/Facebook”). <br>\r\nNo assunto: o nome das tags será anexado ao assunto do e-mail, por exemplo: “[Facebook] Minhas notícias”.",
+         "tag_in_none": "Não faça nada",
+         "tag_in_subfolder": "Na subpasta",
+diff --git a/data/web/lang/lang.ro-ro.json b/data/web/lang/lang.ro-ro.json
+index cc33fe2..283d767 100644
+--- a/data/web/lang/lang.ro-ro.json
++++ b/data/web/lang/lang.ro-ro.json
+@@ -37,7 +37,7 @@
+         "add_domain_only": "Adaugă numai domeniu",
+         "add_domain_restart": "Adaugă un domeniu și repornește SOGo",
+         "alias_address": "Adresă/e alias",
+-        "alias_address_info": "<small>Adresă/e de email completă/e sau @example.com, pentru a prinde toate mesajele pentru un domeniu (separate prin virgulă). <bnumai domenii mailcow</b>.</small>",
++        "alias_address_info": "<small>Adresă/e de email completă/e sau @example.com, pentru a prinde toate mesajele pentru un domeniu (separate prin virgulă). <b>numai domenii mailcow</b>.</small>",
+         "alias_domain": "Domeniu alias",
+         "alias_domain_info": "<small>Doar nume de domenii valide (separate prin virgulă).</small>",
+         "app_name": "Nume aplicație",
+@@ -301,7 +301,7 @@
+         "to_top": "Înapoi la început",
+         "transport_dest_format": "Sintaxa: exemplu.org, .example.org, *, box@example.org (mai multe valori pot fi separate prin virgulă)",
+         "transport_maps": "Hărți de transport",
+-        "transports_hint": "→ O intrare a hărții de transport <b>suprascrie</b> o hartă de transport dependentă de expeditor</b>.<br>\n→ Setările pentru politica TLS de ieșire per-utilizator sunt ignorate și pot fi impuse numai prin intrările hărții politicii TLS.<br>\n→ Serviciul de transport pentru transporturi definite este întotdeauna \"smtp:\".<br>\n→ Adresele care se potrivesc cu \"/localhost$/\" vor fi întotdeauna transportate prin \"local:\", prin urmare, o destinație \"*\" nu se va aplica acelor adrese.<br>\n→ Pentru a determina datele de identificare pentru un hop următor \"[host]:25\", Postfix <b>întotdeauna</b> interoghează pentru \"host\" înainte de a căuta \"[host]:25\". Acest comportament face imposibilă folosirea în același timp a \"host\" și \"[host]:25\".",
++        "transports_hint": "→ O intrare a hărții de transport <b>suprascrie</b> o hartă de transport dependentă de expeditor.<br>\n→ Setările pentru politica TLS de ieșire per-utilizator sunt ignorate și pot fi impuse numai prin intrările hărții politicii TLS.<br>\n→ Serviciul de transport pentru transporturi definite este întotdeauna \"smtp:\".<br>\n→ Adresele care se potrivesc cu \"/localhost$/\" vor fi întotdeauna transportate prin \"local:\", prin urmare, o destinație \"*\" nu se va aplica acelor adrese.<br>\n→ Pentru a determina datele de identificare pentru un hop următor \"[host]:25\", Postfix <b>întotdeauna</b> interoghează pentru \"host\" înainte de a căuta \"[host]:25\". Acest comportament face imposibilă folosirea în același timp a \"host\" și \"[host]:25\".",
+         "transport_test_rcpt_info": "→ Utilizează null@hosted.mailcow.de pentru a testa retransmisia către o destinație străină.",
+         "ui_footer": "Subsol (HTML permis)",
+         "ui_header_announcement": "Anunțuri",
+diff --git a/data/web/lang/lang.si-si.json b/data/web/lang/lang.si-si.json
+index 370850f..72602e3 100644
+--- a/data/web/lang/lang.si-si.json
++++ b/data/web/lang/lang.si-si.json
+@@ -393,7 +393,7 @@
+         "password_reset_tmpl_text": "Predloga besedila",
+         "password_settings": "Nastavitve gesla",
+         "quicklink_text": "Prikaži ali skrij hitre povezave do drugih strani za prijavo pod prijavnim obrazcem",
+-        "reset_password_vars": "<code>{{link}}<code> Ustvarjena povezava za ponastavitev gesla<br><code>{{username}}<code> Ime nabiralnika uporabnika, ki je zahteval ponastavitev gesla<br><code>{{username2}}<code> Ime obnovitvenega nabiralnika<br><code>{{date}}<code> Datum zahteve za ponastavitev gesla<br><code>{{token_lifetime}}<code> Življenjska doba žetona v minutah<br><code>{{hostname}}<code> Ime gostitelja mailcow",
++        "reset_password_vars": "<code>{{link}}</code> Ustvarjena povezava za ponastavitev gesla<br><code>{{username}}</code> Ime nabiralnika uporabnika, ki je zahteval ponastavitev gesla<br><code>{{username2}}</code> Ime obnovitvenega nabiralnika<br><code>{{date}}</code> Datum zahteve za ponastavitev gesla<br><code>{{token_lifetime}}</code> Življenjska doba žetona v minutah<br><code>{{hostname}}</code> Ime gostitelja mailcow",
+         "restore_template": "Za obnovitev privzete predloge pustite polje prazno.",
+         "task": "Naloga",
+         "user_link": "Uporabniška povezava",
+@@ -733,7 +733,7 @@
+         "update_failed": "Ni mogoče preveriti za posodobitve",
+         "username": "Uporabniško ime",
+         "wip": "Trenutno delo v teku",
+-        "log_info": "<p>Dnevniki v pomnilniku mailcow se zbirajo na seznamih Redis in vsako minuto skrajšajo na LOG_LINES (%d), da se zmanjša preobremenitev.\n  <br>Dnevniki v pomnilniku niso namenjeni trajnemu beleženju. Vse aplikacije, ki se beležijo v pomnilnik, se beležijo tudi v Dockerjev demon in s tem v privzeti gonilnik beleženja.</p>\n  </p>Vrsta dnevnika v pomnilniku se mora uporabljati za odpravljanje manjših težav s kontejnerji.</p>\n  <p><b>Zunanji dnevniki</b> se zbirajo prek API-ja dane aplikacije.</p>\n  <p><b>Statični dnevniki</b> so večinoma dnevniki dejavnosti, ki se ne beležijo v Dockerd, vendar morajo biti še vedno trajni (razen dnevnikov API-ja).</p>",
++        "log_info": "<p>Dnevniki v pomnilniku mailcow se zbirajo na seznamih Redis in vsako minuto skrajšajo na LOG_LINES (%d), da se zmanjša preobremenitev.\n  <br>Dnevniki v pomnilniku niso namenjeni trajnemu beleženju. Vse aplikacije, ki se beležijo v pomnilnik, se beležijo tudi v Dockerjev demon in s tem v privzeti gonilnik beleženja.</p>\n  <p>Vrsta dnevnika v pomnilniku se mora uporabljati za odpravljanje manjših težav s kontejnerji.</p>\n  <p><b>Zunanji dnevniki</b> se zbirajo prek API-ja dane aplikacije.</p>\n  <p><b>Statični dnevniki</b> so večinoma dnevniki dejavnosti, ki se ne beležijo v Dockerd, vendar morajo biti še vedno trajni (razen dnevnikov API-ja).</p>",
+         "login_time": "Čas",
+         "logs": "Dnevniki",
+         "memory": "Spomin",
+diff --git a/data/web/lang/lang.sk-sk.json b/data/web/lang/lang.sk-sk.json
+index ece7358..104ade4 100644
+--- a/data/web/lang/lang.sk-sk.json
++++ b/data/web/lang/lang.sk-sk.json
+@@ -308,7 +308,7 @@
+         "transport_dest_format": "Regulárny výraz alebo syntax: example.org, .example.org, *, box@example.org (viacero hodnôt môžu byť oddelené čiarkou)",
+         "transport_maps": "Transportné Mapy",
+         "transport_test_rcpt_info": "&#8226; Na otestovanie odchádzajúcej pošty je možné použiť null@hosted.mailcow.de ako adresáta.",
+-        "transports_hint": "&#8226; Záznam v transportnej mape <b>prevažuje</b> nad transportnou mapou pre odosielanie</b>.<br>\r\n&#8226; Prenos na základe MX je preferovaná voľba.<br>\r\n&#8226; Nastavenie TLS pre používateľa je ignorované a môže byť vynútené TLS mapovaním.<br>\r\n&#8226; Transportná služba je definovaná vždy \"smtp:\" a použije TLS ak to bude umožnené. Wrapped TLS (SMTPS) nie je podporované.<br>\r\n&#8226; Adresy ktoré sa rovnajú hodnote \"/localhost$/\" budú vždy transportované cez \"local:\" a nebudú použité pre cieľový záznam \"*\".<br>\r\n&#8226; Po zadaní prihlasovacích údajov pre ďalší skok \"[host]:25\", Postfix <b>vždy</b> hľadá \"host\" a následne \"[host]:25\". Táto vlastnosť znemožňuje používať \"host\" a \"[host]:25\" naraz.",
++        "transports_hint": "&#8226; Záznam v transportnej mape <b>prevažuje</b> nad transportnou mapou pre odosielanie.<br>\r\n&#8226; Prenos na základe MX je preferovaná voľba.<br>\r\n&#8226; Nastavenie TLS pre používateľa je ignorované a môže byť vynútené TLS mapovaním.<br>\r\n&#8226; Transportná služba je definovaná vždy \"smtp:\" a použije TLS ak to bude umožnené. Wrapped TLS (SMTPS) nie je podporované.<br>\r\n&#8226; Adresy ktoré sa rovnajú hodnote \"/localhost$/\" budú vždy transportované cez \"local:\" a nebudú použité pre cieľový záznam \"*\".<br>\r\n&#8226; Po zadaní prihlasovacích údajov pre ďalší skok \"[host]:25\", Postfix <b>vždy</b> hľadá \"host\" a následne \"[host]:25\". Táto vlastnosť znemožňuje používať \"host\" a \"[host]:25\" naraz.",
+         "ui_footer": "Pätička (HTML povolené)",
+         "ui_header_announcement": "Oznámenie",
+         "ui_header_announcement_active": "Aktivovať oznámenie",
+@@ -484,7 +484,7 @@
+         "history_all_servers": "História (všetky servery)",
+         "in_memory_logs": "Logy uložené v pamäti",
+         "last_modified": "Naposledy upravené",
+-        "log_info": "<b>Logy v pamäti</b> sú zbierané do Redis listu s max. limitom LOG_LINES (%d) riadkov každú minútu, čo bráni nadmernej záťaži servera.\r\n  <br>Logy v pamäti nemajú trvalý charakter. Všetky aplikácie ktoré vedú logy v pamäti, tiež logujú do Docker démona a súčasne do nastaveného logging drivera.\r\n  <br>Logy v pamäti sa môžu použiť na ladenie menších problémov s kontajnermi.</p>\r\n  <p><b>Externé logy</b> sú zbierané cez API danej aplikácie.</p>\r\n  <p><b>Statické logy</b> sú väčšinou aktivity, ktoré nie sú logované do Docker démona, ale musia byť trvalo zaznamenané (s výnimkou API záznamov).</p>",
++        "log_info": "<p><b>Logy v pamäti</b> sú zbierané do Redis listu s max. limitom LOG_LINES (%d) riadkov každú minútu, čo bráni nadmernej záťaži servera.\r\n  <br>Logy v pamäti nemajú trvalý charakter. Všetky aplikácie ktoré vedú logy v pamäti, tiež logujú do Docker démona a súčasne do nastaveného logging drivera.\r\n  <br>Logy v pamäti sa môžu použiť na ladenie menších problémov s kontajnermi.</p>\r\n  <p><b>Externé logy</b> sú zbierané cez API danej aplikácie.</p>\r\n  <p><b>Statické logy</b> sú väčšinou aktivity, ktoré nie sú logované do Docker démona, ale musia byť trvalo zaznamenané (s výnimkou API záznamov).</p>",
+         "login_time": "Čas",
+         "logs": "Logy",
+         "online_users": "Používateľov online",
+diff --git a/data/web/lang/lang.sv-se.json b/data/web/lang/lang.sv-se.json
+index f7e4f37..d0f3910 100644
+--- a/data/web/lang/lang.sv-se.json
++++ b/data/web/lang/lang.sv-se.json
+@@ -564,7 +564,7 @@
+         "transport_dest_format": "Syntax: example.org, .example.org, *, box@example.org (fler värdar kan anges med kommatecken)",
+         "transport_maps": "Transporttabeller",
+         "transport_test_rcpt_info": "&#8226; Använd null@hosted.mailcow.de för att testa vidarebefordran till en extern destination.",
+-        "transports_hint": "&#8226; En transporttabellpost <b>åsidosätter</b> en avsändarberoende transporttabell</b>.<br>\r\n&#8226; MX-baserade transporter föredras.<br>\r\n&#8226; Utgående TLS-policyer per användare ignoreras och kan endast tvingas fram via TLS-policytabellen.<br>\r\n&#8226; Transporttjänsten för definierade transporter är alltid \"smtp:\" och försöker därför använda TLS när det erbjuds. Tunnlad TLS (SMTPS) stöds inte.<br>\r\n&#8226; Adresser som matchar \"/localhost$/\" transporteras alltid via \"local:\", därför gäller inte en \"*\"-destination för dessa adresser.<br>\r\n&#8226; För att hämta inloggningsuppgifter för ett exempelvis nästa hopp \"[host]:25\" söker Postfix <b>alltid</b> efter \"host\" innan det söker efter \"[host]:25\". Detta gör det omöjligt att använda \"host\" och \"[host]:25\" samtidigt.",
++        "transports_hint": "&#8226; En transporttabellpost <b>åsidosätter</b> en avsändarberoende transporttabell.<br>\r\n&#8226; MX-baserade transporter föredras.<br>\r\n&#8226; Utgående TLS-policyer per användare ignoreras och kan endast tvingas fram via TLS-policytabellen.<br>\r\n&#8226; Transporttjänsten för definierade transporter är alltid \"smtp:\" och försöker därför använda TLS när det erbjuds. Tunnlad TLS (SMTPS) stöds inte.<br>\r\n&#8226; Adresser som matchar \"/localhost$/\" transporteras alltid via \"local:\", därför gäller inte en \"*\"-destination för dessa adresser.<br>\r\n&#8226; För att hämta inloggningsuppgifter för ett exempelvis nästa hopp \"[host]:25\" söker Postfix <b>alltid</b> efter \"host\" innan det söker efter \"[host]:25\". Detta gör det omöjligt att använda \"host\" och \"[host]:25\" samtidigt.",
+         "ui_footer": "Sidfot (HTML-taggar tillåtna)",
+         "ui_header_announcement": "Meddelanden",
+         "ui_header_announcement_active": "Aktivera meddelandet nu",
+diff --git a/data/web/lang/lang.tr-tr.json b/data/web/lang/lang.tr-tr.json
+index 3a07f76..29fa7a2 100644
+--- a/data/web/lang/lang.tr-tr.json
++++ b/data/web/lang/lang.tr-tr.json
+@@ -221,7 +221,7 @@
+         "no_new_rows": "Başka satır yok",
+         "oauth2_client_secret": "Client anahtarı",
+         "quarantine_release_format": "Serbest bırakılan öğelerin biçimi",
+-        "oauth2_info": "OAuth2 uygulaması,  \"Yetkilendirme Kodu\" verme türünü destekler ve yenileme belirteçleri yayınlar.<br>\nSunucu, bir yenileme belirteci kullanıldıktan sonra otomatik olarak yeni yenileme belirteçleri de verir.<br><br>\n&#8226; Varsayılan kapsam <i>profil</i>'dir. OAuth2'ye karşı yalnızca posta kutusu kullanıcılarının kimliği doğrulanabilir. Kapsam parametresi atlanırsa, <i>profile</i>'ye geri döner.<br>\n&#8226; <i>state</i> parametresinin, yetkilendirme isteğinin bir parçası olarak istemci tarafından gönderilmesi gerekir.<br><br>\nOAuth2 API'sine yapılan istekler için yollar: <br>\n< ul>\n<li>Yetkilendirme bitiş noktası: <code>/oauth/authorize</code></li>\n<li>Token bitiş noktası: <code>/oauth/token</code></ li>\n<li>Kaynak sayfası: <code>/oauth/profile</code></li>\n</ul>\nİstemci sırrının yeniden oluşturulması, mevcut yetkilendirme kodlarının süresinin dolmasına neden olmaz, ancak belirteçlerini yenileyemezler.<br><br>\nİstemci belirteçlerini iptal etmek, tüm etkin oturumların derhal sonlandırılmasına neden olur. Tüm istemcilerin yeniden kimlik doğrulaması yapması gerekir.",
++        "oauth2_info": "OAuth2 uygulaması,  \"Yetkilendirme Kodu\" verme türünü destekler ve yenileme belirteçleri yayınlar.<br>\nSunucu, bir yenileme belirteci kullanıldıktan sonra otomatik olarak yeni yenileme belirteçleri de verir.<br><br>\n&#8226; Varsayılan kapsam <i>profil</i>'dir. OAuth2'ye karşı yalnızca posta kutusu kullanıcılarının kimliği doğrulanabilir. Kapsam parametresi atlanırsa, <i>profile</i>'ye geri döner.<br>\n&#8226; <i>state</i> parametresinin, yetkilendirme isteğinin bir parçası olarak istemci tarafından gönderilmesi gerekir.<br><br>\nOAuth2 API'sine yapılan istekler için yollar: <br>\n<ul>\n<li>Yetkilendirme bitiş noktası: <code>/oauth/authorize</code></li>\n<li>Token bitiş noktası: <code>/oauth/token</code></li>\n<li>Kaynak sayfası: <code>/oauth/profile</code></li>\n</ul>\nİstemci sırrının yeniden oluşturulması, mevcut yetkilendirme kodlarının süresinin dolmasına neden olmaz, ancak belirteçlerini yenileyemezler.<br><br>\nİstemci belirteçlerini iptal etmek, tüm etkin oturumların derhal sonlandırılmasına neden olur. Tüm istemcilerin yeniden kimlik doğrulaması yapması gerekir.",
+         "license_info": "Lisans gerekli değildir ancak daha fazla geliştirmeye yardımcı olur.<br><a href=\"https://www.servercow.de/mailcow?lang=en#sal\" target=\"_blank\" alt=\"\">GUID'inizi buraya kaydedin.</a> or <a href=\"https://www.servercow.de/mailcow?lang=tr#destek\" target=\"_blank\" alt=\"\">Mailcow kurulumunuz için destek satın alın.</a>",
+         "no_record": "Kayıt yok",
+         "oauth2_apps": "OAuth2 Uygulamaları",
+diff --git a/data/web/lang/lang.uk-ua.json b/data/web/lang/lang.uk-ua.json
+index ef4f496..f2eeca1 100644
+--- a/data/web/lang/lang.uk-ua.json
++++ b/data/web/lang/lang.uk-ua.json
+@@ -324,7 +324,7 @@
+         "sys_mails": "Системні повідомлення",
+         "transport_dest_format": "Регулярний вираз або: example.org, .example.org, *, box@example.org (декілька значень можуть бути розділені комами)",
+         "transport_test_rcpt_info": "&#8226; Використовуйте null@hosted.mailcow.de для перевірки пересилання на зовнішній пункт призначення.",
+-        "transports_hint": "&#8226; Запис карти транспортів <b>має перевагу</b> над картою транспортів залежно від відправника</b>.<br>\r\n&#8226; Перевага надається транспортам на основі MX.<br>\r\n&#8226; Індивідуальні політики TLS користувачів для вихідної пошти ігноруються, їх можна примусово задати лише записами карти політик TLS.<br>\r\n&#8226; Служба транспорту для заданих транспортів завжди \"smtp:\", тому TLS використовується, якщо сервер його пропонує. Wrapped TLS (SMTPS) не підтримується.<br>\r\n&#8226; Адреси, що відповідають \"/localhost$/\", завжди доставляються через \"local:\", тому призначення \"*\" на них не поширюється.<br>\r\n&#8226; Щоб визначити облікові дані для наступного вузла, напр. \"[host]:25\", Postfix <b>завжди</b> шукає \"host\" перед \"[host]:25\". Через це неможливо одночасно використовувати \"host\" і \"[host]:25\".",
++        "transports_hint": "&#8226; Запис карти транспортів <b>має перевагу</b> над картою транспортів залежно від відправника.<br>\r\n&#8226; Перевага надається транспортам на основі MX.<br>\r\n&#8226; Індивідуальні політики TLS користувачів для вихідної пошти ігноруються, їх можна примусово задати лише записами карти політик TLS.<br>\r\n&#8226; Служба транспорту для заданих транспортів завжди \"smtp:\", тому TLS використовується, якщо сервер його пропонує. Wrapped TLS (SMTPS) не підтримується.<br>\r\n&#8226; Адреси, що відповідають \"/localhost$/\", завжди доставляються через \"local:\", тому призначення \"*\" на них не поширюється.<br>\r\n&#8226; Щоб визначити облікові дані для наступного вузла, напр. \"[host]:25\", Postfix <b>завжди</b> шукає \"host\" перед \"[host]:25\". Через це неможливо одночасно використовувати \"host\" і \"[host]:25\".",
+         "ui_header_announcement_help": "Оголошення видно на екрані входу в mailcow UI і всім користувачам, що ввійшли в систему.",
+         "unchanged_if_empty": "Якщо не змінено, залиште порожнім",
+         "allowed_methods": "Access-Control-Allow-Methods",
+diff --git a/data/web/lang/lang.vi-vn.json b/data/web/lang/lang.vi-vn.json
+index 04195c6..e165a7f 100644
+--- a/data/web/lang/lang.vi-vn.json
++++ b/data/web/lang/lang.vi-vn.json
+@@ -374,7 +374,7 @@
+         "transport_dest_format": "Regex hoặc cú pháp: example.org, .example.org, *, box@example.org (nhiều giá trị có thể được phân cách bằng dấu phẩy)",
+         "transport_maps": "Ánh xạ vận chuyển",
+         "transport_test_rcpt_info": "&#8226; Sử dụng null@hosted.mailcow.de để kiểm tra chuyển tiếp đến đích nước ngoài.",
+-        "transports_hint": "&#8226; Một mục ánh xạ vận chuyển <b>ghi đè</b> một ánh xạ vận chuyển phụ thuộc người gửi</b>.<br>\n&#8226; Vận chuyển dựa trên MX được ưu tiên sử dụng.<br>\n&#8226; Cài đặt chính sách TLS gửi đi cho từng người dùng bị bỏ qua và chỉ có thể được thực thi bởi các mục ánh xạ chính sách TLS.<br>\n&#8226; Dịch vụ vận chuyển cho các vận chuyển đã định nghĩa luôn là \"smtp:\" và do đó sẽ thử TLS khi được cung cấp. TLS được bọc (SMTPS) không được hỗ trợ.<br>\n&#8226; Địa chỉ khớp với \"/localhost$/\" sẽ luôn được vận chuyển qua \"local:\", do đó đích \"*\" sẽ không áp dụng cho những địa chỉ đó.<br>\n&#8226; Để xác định thông tin xác thực cho bước nhảy tiếp theo ví dụ \"[host]:25\", Postfix <b>luôn</b> truy vấn \"host\" trước khi tìm kiếm \"[host]:25\". Hành vi này khiến không thể sử dụng \"host\" và \"[host]:25\" cùng một lúc.",
++        "transports_hint": "&#8226; Một mục ánh xạ vận chuyển <b>ghi đè</b> một ánh xạ vận chuyển phụ thuộc người gửi.<br>\n&#8226; Vận chuyển dựa trên MX được ưu tiên sử dụng.<br>\n&#8226; Cài đặt chính sách TLS gửi đi cho từng người dùng bị bỏ qua và chỉ có thể được thực thi bởi các mục ánh xạ chính sách TLS.<br>\n&#8226; Dịch vụ vận chuyển cho các vận chuyển đã định nghĩa luôn là \"smtp:\" và do đó sẽ thử TLS khi được cung cấp. TLS được bọc (SMTPS) không được hỗ trợ.<br>\n&#8226; Địa chỉ khớp với \"/localhost$/\" sẽ luôn được vận chuyển qua \"local:\", do đó đích \"*\" sẽ không áp dụng cho những địa chỉ đó.<br>\n&#8226; Để xác định thông tin xác thực cho bước nhảy tiếp theo ví dụ \"[host]:25\", Postfix <b>luôn</b> truy vấn \"host\" trước khi tìm kiếm \"[host]:25\". Hành vi này khiến không thể sử dụng \"host\" và \"[host]:25\" cùng một lúc.",
+         "ui_footer": "Chân trang (cho phép HTML)",
+         "ui_header_announcement": "Thông báo",
+         "ui_header_announcement_active": "Đặt thông báo hoạt động",
+diff --git a/data/web/lang/lang.zh-cn.json b/data/web/lang/lang.zh-cn.json
+index 906f53a..4d2a4d2 100644
+--- a/data/web/lang/lang.zh-cn.json
++++ b/data/web/lang/lang.zh-cn.json
+@@ -307,7 +307,7 @@
+         "transport_dest_format": "正则表达式格式: example.org, .example.org, *, box@example.org (存在多个地址时使用英文逗号分隔)",
+         "transport_maps": "传输规则",
+         "transport_test_rcpt_info": "&#8226; 使用 null@hosted.mailcow.de 测试中继到国外目标的状况。",
+-        "transports_hint": "&#8226; 传输规则条目会<b>覆盖</b>发件人的传输规则条目</b>.<br>\r\n&#8226; 建议使用基于 MX 记录的传输规则条目。<br>\r\n&#8226; 用户的出站 TLS 策略将会被忽略，并且只接受域名的 TLS 策略。<br>\r\n&#8226; 传输服务总是使用 \"smtp:\" 并且会在可能时使用 TLS，并且不支持 Wrapped TLS (SMTPS)。<br>\r\n&#8226; 匹配 \"/localhost$/\" 的地址将会通过 \"local:\" 传输，但是 \"*\" 不会匹配这些本地地址。<br>\r\n&#8226; 为了确定下一跳 \"[host]:25\" 的认证凭证，Postfix <b>总会</b> 先查询 \"host\" 而不是 \"[host]:25\"。此行为使得 \"host\" 和 \"[host]:25\" 不能同时被使用。",
++        "transports_hint": "&#8226; 传输规则条目会<b>覆盖</b>发件人的传输规则条目.<br>\r\n&#8226; 建议使用基于 MX 记录的传输规则条目。<br>\r\n&#8226; 用户的出站 TLS 策略将会被忽略，并且只接受域名的 TLS 策略。<br>\r\n&#8226; 传输服务总是使用 \"smtp:\" 并且会在可能时使用 TLS，并且不支持 Wrapped TLS (SMTPS)。<br>\r\n&#8226; 匹配 \"/localhost$/\" 的地址将会通过 \"local:\" 传输，但是 \"*\" 不会匹配这些本地地址。<br>\r\n&#8226; 为了确定下一跳 \"[host]:25\" 的认证凭证，Postfix <b>总会</b> 先查询 \"host\" 而不是 \"[host]:25\"。此行为使得 \"host\" 和 \"[host]:25\" 不能同时被使用。",
+         "ui_footer": "页脚 (允许使用 HTML)",
+         "ui_header_announcement": "公告",
+         "ui_header_announcement_active": "启用公告",
+diff --git a/data/web/lang/lang.zh-tw.json b/data/web/lang/lang.zh-tw.json
+index a72ee8a..228c584 100644
+--- a/data/web/lang/lang.zh-tw.json
++++ b/data/web/lang/lang.zh-tw.json
+@@ -303,7 +303,7 @@
+         "transport_dest_format": "正規表示式格式: example.org, .example.org, *, box@example.org (多個地址可用英文逗號分隔表示)",
+         "transport_maps": "傳輸規則",
+         "transport_test_rcpt_info": "&#8226; 使用 null@hosted.mailcow.de 來測試發送到外部地址的中繼傳輸。",
+-        "transports_hint": "&#8226; 傳輸規則<b>優先於</b>中繼傳輸規則</b>。<br>\r\n&#8226; MX 的傳輸規則會優先被使用。<br>\r\n&#8226; 使用者個別的連外 TLS 規則設定會被忽略，只會執行域名的 TLS 規則。<br>\r\n&#8226; 傳輸服務固定使用 \"smtp:\" 並且會在可以時嘗試 TLS。不支援包裝的 TLS (SMTPS)。\r\n&#8226; 匹配 \"/localhost$/\" 的地址會透過 \"local:\" 傳輸，但是 \"*\" 不會匹配這些本地地址。<br>\r\n&#8226; 為了決定下一跳 \"[host]:25\" 的認證資訊，因此 Postfix <b>會</b>優先查詢 \"host\" 而不是 \"[host]:25\"。也因此 \"host\" 和 \"[host]:25\" 不能同時使用。",
++        "transports_hint": "&#8226; 傳輸規則<b>優先於</b>中繼傳輸規則。<br>\r\n&#8226; MX 的傳輸規則會優先被使用。<br>\r\n&#8226; 使用者個別的連外 TLS 規則設定會被忽略，只會執行域名的 TLS 規則。<br>\r\n&#8226; 傳輸服務固定使用 \"smtp:\" 並且會在可以時嘗試 TLS。不支援包裝的 TLS (SMTPS)。\r\n&#8226; 匹配 \"/localhost$/\" 的地址會透過 \"local:\" 傳輸，但是 \"*\" 不會匹配這些本地地址。<br>\r\n&#8226; 為了決定下一跳 \"[host]:25\" 的認證資訊，因此 Postfix <b>會</b>優先查詢 \"host\" 而不是 \"[host]:25\"。也因此 \"host\" 和 \"[host]:25\" 不能同時使用。",
+         "ui_footer": "頁面註腳 (可使用 HTML)",
+         "ui_header_announcement": "公告",
+         "ui_header_announcement_active": "啟用公告",

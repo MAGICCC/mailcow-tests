@@ -1,0 +1,369 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 09:21:07 +0100
+Subject: [PATCH] [Web] Show help texts with quotation marks completely
+
+The texts were put into the title attribute without escaping, so the first
+quotation mark ended them. That cut off the help about direct access to a mailbox
+in most languages. The tooltips still show HTML, because the browser decodes the
+attribute first.
+
+The Turkish and Vietnamese texts had visible backslashes, because their quotation
+marks and line breaks were escaped twice. The help about the quarantine also
+lacked an opening tag.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/lang/lang.tr-tr.json              | 68 +++++++++++-----------
+ data/web/lang/lang.vi-vn.json              |  2 +-
+ data/web/templates/edit/domain.twig        | 10 ++--
+ data/web/templates/user/tab-user-auth.twig |  4 +-
+ 4 files changed, 42 insertions(+), 42 deletions(-)
+
+diff --git a/data/web/lang/lang.tr-tr.json b/data/web/lang/lang.tr-tr.json
+index 3a07f76..2f08ade 100644
+--- a/data/web/lang/lang.tr-tr.json
++++ b/data/web/lang/lang.tr-tr.json
+@@ -389,13 +389,13 @@
+         "max_aliases": "Maks. takma adlar",
+         "max_mailboxes": "Maks. olası posta kutuları",
+         "max_quota": "Maks. posta kutusu başına kota (MiB)",
+-        "extended_sender_acl_info": "Varsa, bir DKIM etki alanı anahtarı içe aktarılmalıdır.<br>\\r\\n Bu sunucuyu karşılık gelen SPF TXT kaydına eklemeyi unutmayın.<br>\\r\\n Bu sunucuya bir etki alanı veya takma ad etki alanı eklendiğinde, harici bir adresle çakışırsa, harici adres kaldırılır.<br>\\r\\n *@domain.tld olarak göndermeye izin vermek için @domain.tld kullanın.",
++        "extended_sender_acl_info": "Varsa, bir DKIM etki alanı anahtarı içe aktarılmalıdır.<br>\r\n Bu sunucuyu karşılık gelen SPF TXT kaydına eklemeyi unutmayın.<br>\r\n Bu sunucuya bir etki alanı veya takma ad etki alanı eklendiğinde, harici bir adresle çakışırsa, harici adres kaldırılır.<br>\r\n *@domain.tld olarak göndermeye izin vermek için @domain.tld kullanın.",
+         "footer_exclude": "Footerdan hariç tut",
+         "last_modified": "Son değişiklik",
+         "lookup_mx": "Hedef, MX adıyla eşleşecek normal bir ifadedir (google.com ile biten bir MX'e hedeflenen tüm postaları bu atlama üzerinden yönlendirmek için <code>.*google\\\\.com</code>)",
+         "sogo_access_info": "Posta kullanıcı arayüzünden tek oturum açma çalışmaya devam eder. Bu ayar, diğer tüm hizmetlere erişimi etkilemez veya bir kullanıcının mevcut SOGo profilini silmez veya değiştirmez.",
+         "comment_info": "Gizli bir yorum kullanıcı tarafından görülmezken, genel bir yorum, kullanıcının genel bakışında üzerine gelindiğinde araç ipucu olarak gösterilir.",
+-        "sender_acl_info": "Posta kutusu A kullanıcısının posta kutusu kullanıcısı B olarak göndermesine izin veriliyorsa, gönderen adresi SOGo'da seçilebilir \\\"gönderen\\\" alanı olarak otomatik olarak görüntülenmez.<br>\\r\\n Posta kutusu B kullanıcısının izin vermesi için SOGo'da bir yetkilendirme oluşturması gerekir. posta kutusu kullanıcısı A, adresini gönderen olarak seçmek için. SOGo'da bir posta kutusuna yetki vermek için, posta görünümündeyken sol üstteki posta kutusu adınızın sağındaki menüyü (üç nokta) kullanın. Bu davranış, diğer ad adresleri için geçerli değildir.",
++        "sender_acl_info": "Posta kutusu A kullanıcısının posta kutusu kullanıcısı B olarak göndermesine izin veriliyorsa, gönderen adresi SOGo'da seçilebilir \"gönderen\" alanı olarak otomatik olarak görüntülenmez.<br>\r\n Posta kutusu B kullanıcısının izin vermesi için SOGo'da bir yetkilendirme oluşturması gerekir. posta kutusu kullanıcısı A, adresini gönderen olarak seçmek için. SOGo'da bir posta kutusuna yetki vermek için, posta görünümündeyken sol üstteki posta kutusu adınızın sağındaki menüyü (üç nokta) kullanın. Bu davranış, diğer ad adresleri için geçerli değildir.",
+         "sogo_visible_info": "Bu seçenek yalnızca SOGo'da görüntülenebilen nesneleri etkiler (en az bir yerel posta kutusuna işaret eden paylaşılan veya paylaşılmayan diğer ad adresleri). Gizliyse, bir takma ad SOGo'da seçilebilir gönderici olarak görünmez.",
+         "kind": "Nitelik",
+         "redirect_uri": "Yönlendirme URI'i",
+@@ -435,7 +435,7 @@
+         "domain_footer_info_vars": {
+             "from_addr": "Mail adresindeki adres kısmını verir",
+             "from_domain": "Mail adresindeki alan adını verir",
+-            "custom": "Posta kutusu \\\"foo\\\" özelliğine ve \\\"bar\\\" değerine sahipse, \\\"bar\\\" döndürür\"",
++            "custom": "Posta kutusu \"foo\" özelliğine ve \"bar\" değerine sahipse, \"bar\" döndürür\"",
+             "from_name": "Mail adresindeki gönderen alanını verir. Örn: Bilgi islem bilgiislem@canakkale.bel.tr nin Bilgi islem kısmını verir.",
+             "auth_user": "MTA tarafından belirtilen doğrulanmış kullanıcı adı",
+             "from_user": "Mail adresindeki kullanıcı adını alanını verir. Örn: bilgiislem@canakkale.bel.tr nin bilgiislem kısmını verir."
+@@ -454,7 +454,7 @@
+         "sieve_desc": "Kısa tanım",
+         "sieve_type": "Filtre türü",
+         "sender_acl": "olarak göndermeye izin ver",
+-        "sender_acl_disabled": "<span class=\\\"label label-danger\\\">Gönderen denetimi devre dışı</span>",
++        "sender_acl_disabled": "<span class=\"label label-danger\">Gönderen denetimi devre dışı</span>",
+         "allow_from_smtp": "Yalnızca bu IP'lerin <b>SMTP</b> kullanmasına izin verin",
+         "allow_from_smtp_info": "Tüm gönderenlere izin vermek için boş bırakın.<br>IPv4/IPv6 adresleri ve ağları.",
+         "allowed_protocols": "Doğrudan kullanıcı erişimi için izin verilen protokoller (uygulama parola protokollerini etkilemez)",
+@@ -478,7 +478,7 @@
+         "gal_info": "GAL, bir etki alanının tüm nesnelerini içerir ve herhangi bir kullanıcı tarafından düzenlenemez. Devre dışı bırakılmışsa, SOGo'da serbest/meşgul bilgisi eksik! <b>Değişiklikleri uygulamak için SOGo'yu yeniden başlatın.</b>",
+         "grant_types": "Yetki türleri",
+         "hostname": "Ana bilgisayar adı",
+-        "mbox_rl_info": "Bu hız sınırı SASL oturum açma adına uygulanır, oturum açmış kullanıcı tarafından kullanılan herhangi bir \\\"gönderen\\\" adresiyle eşleşir. Posta kutusu hız sınırı, alan genelindeki hız sınırını geçersiz kılar.",
++        "mbox_rl_info": "Bu hız sınırı SASL oturum açma adına uygulanır, oturum açmış kullanıcı tarafından kullanılan herhangi bir \"gönderen\" adresiyle eşleşir. Posta kutusu hız sınırı, alan genelindeki hız sınırını geçersiz kılar.",
+         "pushover_title": "Bildirim başlığı",
+         "pushover_sound": "Ses",
+         "pushover_vars": "Gönderici filtresi tanımlanmadığında, tüm postalar dikkate alınacaktır.<br>Regex filtreleri ve tam gönderen kontrolleri ayrı ayrı tanımlanabilir ve sıralı olarak değerlendirilecektir. Birbirlerine bağlı değildirler.<br>Metin ve başlık için kullanılabilir değişkenler (lütfen veri koruma politikalarını dikkate alın)",
+@@ -486,9 +486,9 @@
+         "quota_warning_bcc": "Kota uyarısı BCC",
+         "quota_warning_bcc_info": "Uyarılar, aşağıdaki alıcılara ayrı kopyalar halinde gönderilecektir. Konunun sonuna parantez içinde karşılık gelen kullanıcı adı eklenecektir, örneğin: <code>Kota uyarısı (user@example.com)</code>.",
+         "ratelimit": "Hız sınırı",
+-        "relay_all_info": "↪ Tüm alıcıları geçirmek için <b>değil</b> seçerseniz, aktarılması gereken her alıcı için bir (\\\"kör\\\") posta kutusu eklemeniz gerekir.",
++        "relay_all_info": "↪ Tüm alıcıları geçirmek için <b>değil</b> seçerseniz, aktarılması gereken her alıcı için bir (\"kör\") posta kutusu eklemeniz gerekir.",
+         "relay_domain": "Bu etki alanını aktar",
+-        "relay_transport_info": "<div class=\\\"label label-info\\\">Bilgi</div> Bu etki alanı için özel bir hedef için taşıma haritaları tanımlayabilirsiniz. Ayarlanmazsa, bir MX araması yapılır.",
++        "relay_transport_info": "<div class=\"label label-info\">Bilgi</div> Bu etki alanı için özel bir hedef için taşıma haritaları tanımlayabilirsiniz. Ayarlanmazsa, bir MX araması yapılır.",
+         "sogo_access": "SOGo'ya doğrudan giriş erişimi verin",
+         "spam_alias": "Zaman sınırlı takma ad adresleri oluşturun veya değiştirin",
+         "spam_filter": "Spam filtresi",
+@@ -500,7 +500,7 @@
+         "title": "Nesneyi düzenle"
+     },
+     "diagnostics": {
+-        "dns_records_docs": "Lütfen ayrıca <a target=\\\"_blank\\\" href=\\\"https://mailcow.github.io/mailcow-dockerized-docs/precondition/precondition-dns/\\\">belgelere</a> bakın.",
++        "dns_records_docs": "Lütfen ayrıca <a target=\"_blank\" href=\"https://mailcow.github.io/mailcow-dockerized-docs/precondition/precondition-dns/\">belgelere</a> bakın.",
+         "cname_from_a": "A/AAAA kaydından elde edilen değer. Bu, kayıt doğru kaynağa işaret ettiği sürece desteklenir.",
+         "dns_records_24hours": "DNS'de yapılan değişikliklerin mevcut durumlarının bu sayfaya doğru bir şekilde yansıtılmasının 24 saat kadar sürebileceğini lütfen unutmayın. DNS kayıtlarınızı nasıl yapılandıracağınızı kolayca görebilmeniz ve tüm kayıtlarınızın DNS'de doğru şekilde depolanıp depolanmadığını kontrol edebilmeniz için tasarlanmıştır.",
+         "dns_records_data": "Doğru veri",
+@@ -514,7 +514,7 @@
+         "pushover_credentials_missing": "Pushover belirteci ve / veya anahtarı eksik",
+         "quota_not_0_not_numeric": "Kota sayısal ve >= 0 olmalıdır",
+         "extended_sender_acl_denied": "harici gönderen adreslerini ayarlamak için eksik ACL",
+-        "invalid_destination": "Hedef biçimi \\\"%s\\\" geçersiz",
++        "invalid_destination": "Hedef biçimi \"%s\" geçersiz",
+         "mailbox_quota_left_exceeded": "Yeterli alan kalmadı (boş alan: %d MiB)",
+         "value_missing": "Lütfen tüm değerleri sağlayın",
+         "img_dimensions_exceeded": "Görüntü maksimum resim boyutunu aşıyor",
+@@ -549,7 +549,7 @@
+         "comment_too_long": "Yorum çok uzun, maksimum 160 karaktere izin verilir",
+         "demo_mode_enabled": "Demo Mod açık",
+         "description_invalid": "%s için kaynak açıklaması geçersiz",
+-        "dkim_domain_or_sel_exists": "\\\"%s\\\" için bir DKIM anahtarı var ve üzerine yazılmayacak",
++        "dkim_domain_or_sel_exists": "\"%s\" için bir DKIM anahtarı var ve üzerine yazılmayacak",
+         "dkim_domain_or_sel_invalid": "DKIM etki alanı veya seçici geçersiz: %s",
+         "domain_cannot_match_hostname": "Alan, ana bilgisayar adıyla eşleşemez",
+         "domain_exists": "%s alanı zaten var",
+@@ -557,8 +557,8 @@
+         "domain_not_empty": "Boş olmayan alan adı %s kaldırılamıyor",
+         "domain_not_found": "%s alanı bulunamadı",
+         "domain_quota_m_in_use": "Etki alanı kotası %s MiB'den büyük veya buna eşit olmalıdır",
+-        "extra_acl_invalid": "Harici gönderen adresi \\\"%s\\\" geçersiz",
+-        "extra_acl_invalid_domain": "Harici gönderici \\\"%s\\\" geçersiz bir etki alanı kullanıyor",
++        "extra_acl_invalid": "Harici gönderen adresi \"%s\" geçersiz",
++        "extra_acl_invalid_domain": "Harici gönderici \"%s\" geçersiz bir etki alanı kullanıyor",
+         "fido2_verification_failed": "FIDO2 doğrulaması başarısız oldu: %s",
+         "file_open_error": "Dosya yazmak için açılamıyor",
+         "filter_type": "Yanlış filtre türü",
+@@ -604,7 +604,7 @@
+         "private_key_error": "Özel anahtar hatası: %s",
+         "pushover_key": "Pushover anahtarı yanlış formatta",
+         "pushover_token": "Pushover token yanlış formatta",
+-        "recipient_map_entry_exists": "Alıcı haritası girişi \\\"%s\\\" var",
++        "recipient_map_entry_exists": "Alıcı haritası girişi \"%s\" var",
+         "redis_error": "Redis hatası: %s",
+         "relayhost_invalid": "%s harita girişi geçersiz",
+         "template_exists": "%s isimli şablon zaten mevcut",
+@@ -635,17 +635,17 @@
+         "template_name_invalid": "Şablon adı geçersiz",
+         "temp_error": "Geçici hata",
+         "tls_policy_map_dest_invalid": "Politika hedefi geçersiz",
+-        "tls_policy_map_entry_exists": "Bir TLS ilke haritası girişi \\\"%s\\\" mevcut",
++        "tls_policy_map_entry_exists": "Bir TLS ilke haritası girişi \"%s\" mevcut",
+         "tls_policy_map_parameter_invalid": "Politika parametresi geçersiz",
+         "totp_verification_failed": "TOTP doğrulaması başarısız oldu",
+-        "transport_dest_exists": "\\\"%s\\\" aktarım hedefi mevcut",
++        "transport_dest_exists": "\"%s\" aktarım hedefi mevcut",
+         "password_reset_invalid_user": "Posta kutusu bulunamadı veya kurtarma e-postası ayarlanmadı",
+         "invalid_reset_token": "Geçersiz sıfırlama token'ı"
+     },
+     "debug": {
+         "container_disabled": "Container durduruldu veya devre dışı bırakıldı",
+         "last_modified": "Son değişiklik",
+-        "log_info": "<p>mailcow <b>bellek içi günlükler</b>, Redis listelerinde toplanır ve çekiçlemeyi azaltmak için her dakika LOG_LINES (%d) olacak şekilde kırpılır.\\r\\n <br>Bellek içi günlükler ısrarcı. Bellekte oturum açan tüm uygulamalar, ayrıca Docker arka plan programında ve dolayısıyla varsayılan günlük sürücüsünde oturum açar.\\r\\n <br>Bellek içi günlük türü, kapsayıcılarla ilgili küçük sorunları ayıklamak için kullanılmalıdır.</p>\\r\\n <p><b>Harici günlükler</b>, verilen uygulamanın API'si aracılığıyla toplanır.</p>\\r\\n <p><b>Statik günlükler</b> çoğunlukla etkinlik günlükleridir. Dockerd'da günlüğe kaydedilmez ancak yine de kalıcı olmaları gerekir (API günlükleri hariç).</p>",
++        "log_info": "<p>mailcow <b>bellek içi günlükler</b>, Redis listelerinde toplanır ve çekiçlemeyi azaltmak için her dakika LOG_LINES (%d) olacak şekilde kırpılır.\r\n <br>Bellek içi günlükler ısrarcı. Bellekte oturum açan tüm uygulamalar, ayrıca Docker arka plan programında ve dolayısıyla varsayılan günlük sürücüsünde oturum açar.\r\n <br>Bellek içi günlük türü, kapsayıcılarla ilgili küçük sorunları ayıklamak için kullanılmalıdır.</p>\r\n <p><b>Harici günlükler</b>, verilen uygulamanın API'si aracılığıyla toplanır.</p>\r\n <p><b>Statik günlükler</b> çoğunlukla etkinlik günlükleridir. Dockerd'da günlüğe kaydedilmez ancak yine de kalıcı olmaları gerekir (API günlükleri hariç).</p>",
+         "architecture": "Mimari",
+         "chart_this_server": "Grafik (bu sunucu)",
+         "containers_info": "Kapsayıcı bilgileri",
+@@ -682,18 +682,18 @@
+     },
+     "mailbox": {
+         "domain_admins": "Etki alanı yöneticileri",
+-        "insert_preset": "Örnek ön ayar \\\"%s\\\" ekle",
++        "insert_preset": "Örnek ön ayar \"%s\" ekle",
+         "mins_interval": "Aralık (dk)",
+-        "bcc_info": "BCC haritaları, tüm mesajların kopyalarını başka bir adrese sessizce iletmek için kullanılır. Yerel hedef bir postanın alıcısı olarak hareket ettiğinde, bir alıcı eşleme türü girişi kullanılır. Gönderici haritaları aynı prensibe uygundur.<br/>\\r\\n Yerel hedef, başarısız bir teslimat hakkında bilgilendirilmez.",
++        "bcc_info": "BCC haritaları, tüm mesajların kopyalarını başka bir adrese sessizce iletmek için kullanılır. Yerel hedef bir postanın alıcısı olarak hareket ettiğinde, bir alıcı eşleme türü girişi kullanılır. Gönderici haritaları aynı prensibe uygundur.<br/>\r\n Yerel hedef, başarısız bir teslimat hakkında bilgilendirilmez.",
+         "booking_custom": "Özel bir rezervasyon miktarıyla sabit sınırlama",
+         "force_pw_update": "Bir sonraki girişte parola güncellemesini zorunlu kıl",
+         "allow_from_smtp_info": "Tüm gönderenlere izin vermek için boş bırakın.<br>IPv4/IPv6 adresleri ve ağları.",
+         "tls_policy_maps_enforced_tls": "Bu ilkeler, giden TLS bağlantılarını zorlayan posta kutusu kullanıcılarının davranışını da geçersiz kılar. Aşağıda herhangi bir politika yoksa, bu kullanıcılar <code>smtp_tls_mandatory_protocols</code> ve <code>smtp_tls_mandatory_ciphers</code> olarak belirtilen varsayılan değerleri uygular.",
+         "tls_map_parameters_info": "Boş veya parametreler, örneğin: protokoller=!SSLv2 şifreleri=orta hariç tutma=3DES",
+         "recipient_map": "Alıcı haritası",
+-        "sieve_info": "Kullanıcı başına birden fazla filtre saklayabilirsiniz, ancak aynı anda yalnızca bir ön filtre ve bir son filtre etkin olabilir.<br>\\r\\nHer filtre açıklanan sırayla işlenir. Ne başarısız bir komut dosyası ne de verilen bir \\\"keep;\\\", başka komut dosyalarının işlenmesini durdurmayacaktır. Global elek komut dosyalarında yapılan değişiklikler, Dovecot'un yeniden başlatılmasını tetikleyecektir.<br><br>Global elek ön filtresi &#8226; Ön filtre &#8226; Kullanıcı komut dosyaları &#8226; Son filtre &#8226; Küresel elek son filtresi",
++        "sieve_info": "Kullanıcı başına birden fazla filtre saklayabilirsiniz, ancak aynı anda yalnızca bir ön filtre ve bir son filtre etkin olabilir.<br>\r\nHer filtre açıklanan sırayla işlenir. Ne başarısız bir komut dosyası ne de verilen bir \"keep;\", başka komut dosyalarının işlenmesini durdurmayacaktır. Global elek komut dosyalarında yapılan değişiklikler, Dovecot'un yeniden başlatılmasını tetikleyecektir.<br><br>Global elek ön filtresi &#8226; Ön filtre &#8226; Kullanıcı komut dosyaları &#8226; Son filtre &#8226; Küresel elek son filtresi",
+         "tls_enforce_in": "TLS gelenini uygula",
+-        "tls_policy_maps_info": "Bu politika haritası, bir kullanıcının TLS politika ayarlarından bağımsız olarak giden TLS aktarım kurallarını geçersiz kılar.<br>\\r\\n Lütfen <a href=\\\"http://www.postfix.org/postconf.5.html#smtp_tls_policy_maps\\\" adresini kontrol edin. daha fazla bilgi için target=\\\"_blank\\\">\\\"smtp_tls_policy_maps\\\" dokümanları</a>.",
++        "tls_policy_maps_info": "Bu politika haritası, bir kullanıcının TLS politika ayarlarından bağımsız olarak giden TLS aktarım kurallarını geçersiz kılar.<br>\r\n Lütfen <a href=\"http://www.postfix.org/postconf.5.html#smtp_tls_policy_maps\" adresini kontrol edin. daha fazla bilgi için target=\"_blank\">\"smtp_tls_policy_maps\" dokümanları</a>.",
+         "remove": "Kaldır",
+         "resources": "Kaynaklar",
+         "running": "Çalıştırılıyor...",
+@@ -710,7 +710,7 @@
+         "add_tls_policy_map": "TLS politika haritası ekle",
+         "address_rewriting": "Adresi yeniden yaz",
+         "alias": "Takma ad",
+-        "alias_domain_alias_hint": "Takma adlar, alan takma adlarına otomatik olarak <b>uygulanmaz</b>. Bir takma ad adresi <code>takma ad@etki alanım</code> <b>kapsamıyor</b> <code>takma ad@takma ad-domain</code> adresini (burada \\\"takma ad-domain\\\" \\\"domain\\\" için hayali bir takma addır.<br>Postaları harici bir posta kutusuna yönlendirmek için lütfen bir elek filtresi kullanın (\\\"Filtreler\\\" sekmesine bakın veya SOGo -> Yönlendiriciyi kullanın). Eksik takma adları otomatik olarak eklemek için \\\"Takma adı diğer ad alanları üzerinden genişlet\\\" seçeneğini kullanın.",
++        "alias_domain_alias_hint": "Takma adlar, alan takma adlarına otomatik olarak <b>uygulanmaz</b>. Bir takma ad adresi <code>takma ad@etki alanım</code> <b>kapsamıyor</b> <code>takma ad@takma ad-domain</code> adresini (burada \"takma ad-domain\" \"domain\" için hayali bir takma addır.<br>Postaları harici bir posta kutusuna yönlendirmek için lütfen bir elek filtresi kullanın (\"Filtreler\" sekmesine bakın veya SOGo -> Yönlendiriciyi kullanın). Eksik takma adları otomatik olarak eklemek için \"Takma adı diğer ad alanları üzerinden genişlet\" seçeneğini kullanın.",
+         "booking_custom_short": "Kesin sınır",
+         "booking_ltnull": "Sınırsız, ancak rezervasyon yapıldığında meşgul olarak göster",
+         "catch_all": "Hepsini Yakala",
+@@ -822,7 +822,7 @@
+         "sieve_preset_6": "Postayı reddedildi olarak yanıtla",
+         "sieve_preset_7": "Yönlendir ve sakla/bırak",
+         "sieve_preset_8": "Gönderenin parçası olduğu bir takma ad adresine gönderilen mesajı atın",
+-        "sieve_preset_header": "Lütfen aşağıdaki örnek ön ayarlara bakın. Daha fazla ayrıntı için <a href=\\\"https://en.wikipedia.org/wiki/Sieve_(mail_filtering_language)\\\" target=\\\"_blank\\\">Wikipedia</a>'ya bakın.",
++        "sieve_preset_header": "Lütfen aşağıdaki örnek ön ayarlara bakın. Daha fazla ayrıntı için <a href=\"https://en.wikipedia.org/wiki/Sieve_(mail_filtering_language)\" target=\"_blank\">Wikipedia</a>'ya bakın.",
+         "sogo_visible": "Takma ad SOGo'da görünür",
+         "sogo_visible_n": "SOGo'da takma adı gizle",
+         "sogo_visible_y": "SOGo'da takma adı göster",
+@@ -923,7 +923,7 @@
+         "qlearn_spam": "Mesaj kimliği %s spam olarak öğrenildi ve silindi",
+         "queue_command_success": "Kuyruk komutu başarıyla tamamlandı",
+         "recipient_map_entry_deleted": "Alıcı harita kimliği %s silindi",
+-        "recipient_map_entry_saved": "Alıcı harita girişi \\\"%s\\\" kaydedildi",
++        "recipient_map_entry_saved": "Alıcı harita girişi \"%s\" kaydedildi",
+         "relayhost_added": "%s harita girişi eklendi",
+         "relayhost_removed": "%s harita girişi kaldırıldı",
+         "resource_added": "Kaynak %s eklendi",
+@@ -934,15 +934,15 @@
+         "settings_map_removed": "Kaldırılan ayarlar haritası kimliği %s",
+         "template_removed": "%s şablonu silindi",
+         "tls_policy_map_entry_deleted": "TLS politika haritası kimliği %s silindi",
+-        "tls_policy_map_entry_saved": "TLS ilke haritası girişi \\\"%s\\\" kaydedildi",
++        "tls_policy_map_entry_saved": "TLS ilke haritası girişi \"%s\" kaydedildi",
+         "upload_success": "Dosya başarıyla yüklendi",
+         "verified_fido2_login": "Doğrulanmış FIDO2 girişi",
+         "verified_totp_login": "Doğrulanmış TOTP girişi"
+     },
+     "quarantine": {
+         "remove": "Kaldır",
+-        "disabled_by_config": "Geçerli sistem yapılandırması, karantina işlevini devre dışı bırakır. Lütfen karantina öğeleri için \\\"posta kutusu başına tutma\\\" ve \\\"maksimum boyut\\\" ayarlayın.",
+-        "qinfo": "Karantina sistemi, reddedilen postaları veritabanına (gönderene teslim edilmiş bir posta izlenimi verilmeyecek</em>) ve bir posta kutusunun Önemsiz klasörüne kopya olarak teslim edilen postayı kaydeder.\\r\\n <br>\\\"Spam olarak öğren ve sil\\\", Bayes teoremi aracılığıyla bir mesajı spam olarak öğrenecek ve ayrıca gelecekte benzer mesajları reddetmek için bulanık karmaları hesaplayacaktır.\\r\\n <br>Lütfen birden fazla öğrenmenin olduğunu unutmayın. iletiler - sisteminize bağlı olarak - zaman alabilir.<br>Kara listeye alınan öğeler karantinadan hariç tutulur.",
++        "disabled_by_config": "Geçerli sistem yapılandırması, karantina işlevini devre dışı bırakır. Lütfen karantina öğeleri için \"posta kutusu başına tutma\" ve \"maksimum boyut\" ayarlayın.",
++        "qinfo": "Karantina sistemi, reddedilen postaları veritabanına (gönderene teslim edilmiş bir posta izlenimi <em>verilmeyecek</em>) ve bir posta kutusunun Önemsiz klasörüne kopya olarak teslim edilen postayı kaydeder.\r\n <br>\"Spam olarak öğren ve sil\", Bayes teoremi aracılığıyla bir mesajı spam olarak öğrenecek ve ayrıca gelecekte benzer mesajları reddetmek için bulanık karmaları hesaplayacaktır.\r\n <br>Lütfen birden fazla öğrenmenin olduğunu unutmayın. iletiler - sisteminize bağlı olarak - zaman alabilir.<br>Kara listeye alınan öğeler karantinadan hariç tutulur.",
+         "sender_header": "Gönderen (\"Kimden\" başlığı)",
+         "table_size": "Tablo boyutu",
+         "confirm_delete": "Bu öğenin silinmesini onaylayın.",
+@@ -997,7 +997,7 @@
+         "scan_qr_code": "Lütfen aşağıdaki kodu kimlik doğrulama uygulamanızla tarayın veya kodu manuel olarak girin.",
+         "none": "Devre dışı bırak",
+         "authenticators": "Kimlik doğrulayıcılar",
+-        "api_register": "%s, Yubico Bulut API'sini kullanır. Lütfen anahtarınız için <a href=\\\"https://upgrade.yubico.com/getapikey/\\\" target=\\\"_blank\\\">buradan bir API anahtarı edinin. </a>",
++        "api_register": "%s, Yubico Bulut API'sini kullanır. Lütfen anahtarınız için <a href=\"https://upgrade.yubico.com/getapikey/\" target=\"_blank\">buradan bir API anahtarı edinin. </a>",
+         "confirm": "Onayla",
+         "confirm_totp_token": "Lütfen oluşturulan jetonu girerek değişikliklerinizi onaylayın",
+         "delete_tfa": "Çift faktörlü doğrulamayı kaldırın",
+@@ -1019,7 +1019,7 @@
+         "tfa": "Çift faktörlü doğrulama"
+     },
+     "start": {
+-        "imap_smtp_server_auth_info": "Lütfen tam e-posta adresinizi ve PLAIN kimlik doğrulama mekanizmasını kullanın.<br>\\r\\nGiriş verileriniz, sunucu tarafı zorunlu şifreleme ile şifrelenecektir.",
++        "imap_smtp_server_auth_info": "Lütfen tam e-posta adresinizi ve PLAIN kimlik doğrulama mekanizmasını kullanın.<br>\r\nGiriş verileriniz, sunucu tarafı zorunlu şifreleme ile şifrelenecektir.",
+         "help": "Yardım panelini göster/gizle"
+     },
+     "queue": {
+@@ -1136,11 +1136,11 @@
+         "advanced_settings": "Gelişmiş ayarlar",
+         "aliases_also_send_as": "Kullanıcı olarak göndermeye de izin verilir",
+         "direct_aliases_desc": "Doğrudan takma ad adresleri spam filtresi ve TLS ilke ayarlarından etkilenir.",
+-        "direct_protocol_access": "Bu posta kutusu kullanıcısının aşağıdaki protokollere ve uygulamalara <b>doğrudan, harici erişimi</b> vardır. Bu ayar yöneticiniz tarafından kontrol edilir. Bireysel protokollere ve uygulamalara erişim vermek için uygulama şifreleri oluşturulabilir.< br>\\\"Web postasında oturum aç\\\" düğmesi, SOGo'da tek oturum açmayı sağlar ve her zaman kullanılabilir.",
++        "direct_protocol_access": "Bu posta kutusu kullanıcısının aşağıdaki protokollere ve uygulamalara <b>doğrudan, harici erişimi</b> vardır. Bu ayar yöneticiniz tarafından kontrol edilir. Bireysel protokollere ve uygulamalara erişim vermek için uygulama şifreleri oluşturulabilir.< br>\"Web postasında oturum aç\" düğmesi, SOGo'da tek oturum açmayı sağlar ve her zaman kullanılabilir.",
+         "pushover_info": "Push bildirim ayarları, takma adlar (paylaşılan, paylaşılmayan, etiketli) dahil <b>%s</b> adresine teslim edilen tüm temiz (spam olmayan) postalar için geçerli olacaktır.",
+         "last_pw_change": "Son şifre değişikliği",
+         "mailbox_details": "Detaylar",
+-        "quarantine_notification_info": "Bir bildirim gönderildiğinde, öğeler \\\"bildirildi\\\" olarak işaretlenecek ve bu belirli öğe için başka bildirim gönderilmeyecek.",
++        "quarantine_notification_info": "Bir bildirim gönderildiğinde, öğeler \"bildirildi\" olarak işaretlenecek ve bu belirli öğe için başka bildirim gönderilmeyecek.",
+         "alias_extend_all": "Takma adları 1 saat uzat",
+         "app_hint": "Uygulama parolaları, IMAP, SMTP, CalDAV, CardDAV ve EAS oturum açma bilgileriniz için alternatif parolalardır. Kullanıcı adı değişmeden kalır. SOGo web postası, uygulama parolalarıyla kullanılamaz.",
+         "apple_connection_profile_mailonly": "Bu bağlantı profili, bir Apple aygıtı için IMAP ve SMTP yapılandırma parametrelerini içerir.",
+@@ -1239,14 +1239,14 @@
+         "q_add_header": "Önemsiz klasör",
+         "q_all": "Tüm  kategoriler",
+         "quarantine_category": "Karantina bildirim kategorisi",
+-        "quarantine_category_info": "\\\"Reddedildi\\\" bildirim kategorisi reddedilen postaları içerirken, \\\"Önemsiz klasör\\\" bir kullanıcıyı önemsiz klasörüne konan postalar hakkında bilgilendirir.",
++        "quarantine_category_info": "\"Reddedildi\" bildirim kategorisi reddedilen postaları içerirken, \"Önemsiz klasör\" bir kullanıcıyı önemsiz klasörüne konan postalar hakkında bilgilendirir.",
+         "quarantine_notification": "Karantina bildirimleri",
+         "recent_successful_connections": "Başarılı bağlantılar görüldü",
+         "remove": "Kaldır.",
+         "running": "Çalıştırılıyor...",
+         "save": "Değişiklikleri Kaydet",
+         "save_changes": "Değişiklikleri Kaydet",
+-        "sender_acl_disabled": "<span class=\\\"label label-danger\\\">Gönderen denetimi devre dışı</span>",
++        "sender_acl_disabled": "<span class=\"label label-danger\">Gönderen denetimi devre dışı</span>",
+         "shared_aliases": "Paylaşılan takma ad adresleri",
+         "show_sieve_filters": "Etkin kullanıcı elek filtresini göster",
+         "sogo_profile_reset": "SOGo profilini sıfırla",
+@@ -1257,7 +1257,7 @@
+         "spamfilter_bl": "Kara liste",
+         "spamfilter_bl_desc": "Spam olarak sınıflandırılacak ve reddedilecek <b>her zaman</b> kara listeye alınan e-posta adresleri. Reddedilen postalar karantinaya <b>kopyalanmaz</b>. Joker karakterler kullanılabilir. Bir filtre yalnızca şunlara uygulanır tüm takma adları ve bir posta kutusunun kendisi hariç doğrudan takma adlar (tek bir hedef posta kutusuna sahip takma adlar).",
+         "spamfilter_green": "Yeşil: bu mesaj spam değil",
+-        "spamfilter_hint": "İlk değer \\\"düşük spam puanını\\\" tanımlar, ikincisi \\\"yüksek spam puanını\\\" temsil eder.",
++        "spamfilter_hint": "İlk değer \"düşük spam puanını\" tanımlar, ikincisi \"yüksek spam puanını\" temsil eder.",
+         "spamfilter_red": "Kırmızı: Bu ileti istenmeyen postadır ve sunucu tarafından reddedilecektir",
+         "spamfilter_table_action": "Eylem",
+         "spamfilter_table_rule": "Kural",
+@@ -1266,7 +1266,7 @@
+         "spamfilter_yellow": "Sarı: bu mesaj spam olabilir, spam olarak etiketlenecek ve gereksiz klasörünüze taşınacak",
+         "tag_handling": "Etiketli postalar için işlemeyi ayarla",
+         "tag_help_example": "Etiketli bir e-posta adresi örneği: ben<b>+Facebook</b>@example.org",
+-        "tag_help_explain": "Alt klasörde: INBOX (\\\"INBOX/Facebook\\\") altında etiketten sonra adlandırılan yeni bir alt klasör oluşturulacak.<br>\\r\\nKonuda: etiketlerin adı posta konusunun önüne eklenecek, örnek: \\\"[Facebook] Haberlerim\\\".",
++        "tag_help_explain": "Alt klasörde: INBOX (\"INBOX/Facebook\") altında etiketten sonra adlandırılan yeni bir alt klasör oluşturulacak.<br>\r\nKonuda: etiketlerin adı posta konusunun önüne eklenecek, örnek: \"[Facebook] Haberlerim\".",
+         "tag_in_none": "Hiçbir şey yapma",
+         "tag_in_subfolder": "Alt klasörde",
+         "tag_in_subject": "Konuda",
+diff --git a/data/web/lang/lang.vi-vn.json b/data/web/lang/lang.vi-vn.json
+index 04195c6..24effc6 100644
+--- a/data/web/lang/lang.vi-vn.json
++++ b/data/web/lang/lang.vi-vn.json
+@@ -76,7 +76,7 @@
+         "password": "Mật khẩu",
+         "password_repeat": "Xác nhận mật khẩu (nhập lại)",
+         "port": "Cổng",
+-        "post_domain_add": "Container SOGo, \\\"sogo-mailcow\\\", cần được khởi động lại sau khi thêm tên miền mới!<br><br>Ngoài ra, cấu hình DNS của tên miền cần được xem xét. Khi cấu hình DNS được phê duyệt, khởi động lại \\\"acme-mailcow\\\" để tự động tạo chứng chỉ cho tên miền mới của bạn (autoconfig.&lt;domain&gt;, autodiscover.&lt;domain&gt;).<br>Bước này là tùy chọn và sẽ được thử lại sau mỗi 24 giờ.",
++        "post_domain_add": "Container SOGo, \"sogo-mailcow\", cần được khởi động lại sau khi thêm tên miền mới!<br><br>Ngoài ra, cấu hình DNS của tên miền cần được xem xét. Khi cấu hình DNS được phê duyệt, khởi động lại \"acme-mailcow\" để tự động tạo chứng chỉ cho tên miền mới của bạn (autoconfig.&lt;domain&gt;, autodiscover.&lt;domain&gt;).<br>Bước này là tùy chọn và sẽ được thử lại sau mỗi 24 giờ.",
+         "private_comment": "Bình luận riêng tư",
+         "public_comment": "Bình luận công khai",
+         "quota_mb": "Hạn ngạch (MiB)",
+diff --git a/data/web/templates/edit/domain.twig b/data/web/templates/edit/domain.twig
+index 45ec654..651f159 100644
+--- a/data/web/templates/edit/domain.twig
++++ b/data/web/templates/edit/domain.twig
+@@ -296,7 +296,7 @@
+                   <input type="hidden" value="{{ domain }}" name="domain">
+                   <div class="row mb-2">
+                     <label class="control-label col-sm-2" for="version">
+-                      <i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.edit.mta_sts_version_info|raw }}"></i>
++                      <i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.edit.mta_sts_version_info }}"></i>
+                       {{ lang.edit.mta_sts_version }}
+                     </label>
+                     <div class="col-sm-10">
+@@ -307,7 +307,7 @@
+                   </div>
+                   <div class="row mb-2">
+                     <label class="control-label col-sm-2" for="mode">
+-                    <i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.edit.mta_sts_mode_info|raw }}"></i>
++                    <i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.edit.mta_sts_mode_info }}"></i>
+                       {{ lang.edit.mta_sts_mode }}
+                     </label>
+                     <div class="col-sm-10">
+@@ -320,7 +320,7 @@
+                   </div>
+                   <div class="row mb-2">
+                     <label class="control-label col-sm-2" for="max_age">
+-                      <i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.edit.mta_sts_max_age_info|raw }}"></i>
++                      <i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.edit.mta_sts_max_age_info }}"></i>
+                       {{ lang.edit.mta_sts_max_age }}
+                     </label>
+                     <div class="col-sm-10">
+@@ -329,7 +329,7 @@
+                   </div>
+                   <div class="row mb-2">
+                     <label class="control-label col-sm-2" for="mx">
+-                      <i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.edit.mta_sts_mx_info|raw }}"></i>
++                      <i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.edit.mta_sts_mx_info }}"></i>
+                       {{ lang.edit.mta_sts_mx }}
+                     </label>
+                     <div class="col-sm-10">
+@@ -340,7 +340,7 @@
+                   <div class="row mb-4">
+                     <div class="offset-sm-2 col-sm-10">
+                       <div class="form-check">
+-                        <label><i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.edit.mta_sts_active_info|raw }}"></i><input type="checkbox" class="form-check-input" value="1" name="active"{% if mta_sts.active == '1' %} checked{% endif %}> {{ lang.edit.active }}</label>
++                        <label><i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.edit.mta_sts_active_info }}"></i><input type="checkbox" class="form-check-input" value="1" name="active"{% if mta_sts.active == '1' %} checked{% endif %}> {{ lang.edit.active }}</label>
+                       </div>
+                     </div>
+                   </div>
+diff --git a/data/web/templates/user/tab-user-auth.twig b/data/web/templates/user/tab-user-auth.twig
+index 9e71371..24a5602 100644
+--- a/data/web/templates/user/tab-user-auth.twig
++++ b/data/web/templates/user/tab-user-auth.twig
+@@ -49,7 +49,7 @@
+               <span class="mt-2 w-100 text-md-end">{{ lang.user.protocols }}:</span>
+             </div>
+             <div class="col-12 col-md-9 d-flex">
+-              <i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.user.direct_protocol_access|raw }}"></i>
++              <i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.user.direct_protocol_access }}"></i>
+               <div class="d-flex flex-wrap">
+               {% if mailboxdata.attributes.imap_access == 1 %}<div class="badge fs-6 bg-success m-2">IMAP <i class="bi bi-check-lg"></i></div>{% else %}<div class="badge fs-6 bg-danger m-2">IMAP <i class="bi bi-x-lg"></i></div>{% endif %}
+               {% if mailboxdata.attributes.smtp_access == 1 %}<div class="badge fs-6 bg-success m-2">SMTP <i class="bi bi-check-lg"></i></div>{% else %}<div class="badge fs-6 bg-danger m-2">SMTP <i class="bi bi-x-lg"></i></div>{% endif %}
+@@ -133,7 +133,7 @@
+               <span class="mt-2 w-100 text-md-end">{{ lang.tfa.set_tfa }}:</span>
+             </div>
+             <div class="col-12 col-md-9 d-flex flex-wrap align-items-center justify-content-center justify-content-sm-start">
+-              <i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.user.tfa_info|raw }}"></i>
++              <i style="font-size: 16px; cursor: pointer;" class="bi bi-patch-question-fill m-2 ms-0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="bottom" title="{{ lang.user.tfa_info }}"></i>
+               <select data-style="ms-2 btn btn-sm dropdown-toggle bs-placeholder btn-secondary" data-width="fit" id="selectTFA" class="selectpicker" title="{{ lang.tfa.select }}">
+                 <option value="yubi_otp">{{ lang.tfa.yubi_otp }}</option>
+                 <option value="webauthn">{{ lang.tfa.webauthn }}</option>

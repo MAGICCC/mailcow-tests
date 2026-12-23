@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 09:21:05 +0100
+Subject: [PATCH] [API] Return no mailboxes for a domain that does not exist
+
+get/mailbox/all/<domain> returned the mailboxes of all domains if the domain does
+not exist or the user has no access to it. A script that deletes what it gets
+would delete every mailbox because of a typo. The list of resources already has
+the same check.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/inc/functions.mailbox.inc.php | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/data/web/inc/functions.mailbox.inc.php b/data/web/inc/functions.mailbox.inc.php
+index eacd8a6..c2596b9 100644
+--- a/data/web/inc/functions.mailbox.inc.php
++++ b/data/web/inc/functions.mailbox.inc.php
+@@ -4109,7 +4109,10 @@ function mailbox($_action, $_type, $_data = null, $_extra = null) {
+         break;
+         case 'mailboxes':
+           $mailboxes = array();
+-          if (isset($_extra) && is_array($_extra) && isset($_data)) {
++          if (isset($_data) && !hasDomainAccess($_SESSION['mailcow_cc_username'], $_SESSION['mailcow_cc_role'], $_data)) {
++            return false;
++          }
++          elseif (isset($_extra) && is_array($_extra) && isset($_data)) {
+             // get by domain and tags
+             $tags = is_array($_extra) ? $_extra : array();
+ 
+@@ -4135,7 +4138,7 @@ function mailbox($_action, $_type, $_data = null, $_extra = null) {
+                 $mailboxes[] = $row['username'];
+             }
+           }
+-          elseif (isset($_data) && hasDomainAccess($_SESSION['mailcow_cc_username'], $_SESSION['mailcow_cc_role'], $_data)) {
++          elseif (isset($_data)) {
+             // get by domain
+             $stmt = $pdo->prepare("SELECT `username` FROM `mailbox` WHERE (`kind` = '' OR `kind` = NULL) AND `domain` = :domain");
+             $stmt->execute(array(
