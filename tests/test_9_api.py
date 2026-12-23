@@ -644,9 +644,11 @@ def test_read_only_key_everywhere(api, lab, base, description, visits):
         step(f"changes: {sum(code == 403 for code in codes.values())} of {len(codes)} refused")
         assert set(codes.values()) == {403}, {route: code for route, code in codes.items() if code != 403}
         assert state(lab) == before
+        # Dovecot remembers passwords for a while, and only a new check is written down
+        on_mailcow(lab, "docker compose exec -T dovecot-mailcow doveadm auth cache flush")
         assert base.vera.can_log_in()
+        wait_for("mailcow has written down this login", lambda: any(BOX in line for line in records(lab)), 20)
         past = records(lab)
-        step(f"mailcow has {len(past)} records of the past")
         keys = {k["api_key"] for k in api.get("get/api-key/all")} | {lab.api_key}
         # the route for the address of the server asks another server, which can take a while
         texts = [reader.http.get(f"{reader.base}get/{a}", timeout=120).text for all_ in visits.values() for a in all_]
