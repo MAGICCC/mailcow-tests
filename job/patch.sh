@@ -10,6 +10,13 @@ for patch in "$HERE"/patches/*.patch; do
   elif git apply --check --reverse "$patch" 2>/dev/null; then echo "$name: already in this mailcow"
   else echo "$name: does not fit this version of mailcow"; fi
 done
+# This script is part of the Dovecot image, which is not built again here
+script=quota_notify.py
+if ! git diff --quiet HEAD -- data/Dockerfiles/dovecot/$script; then
+  chmod +x data/Dockerfiles/dovecot/$script
+  printf 'services:\n  dovecot-mailcow:\n    volumes:\n      - ./data/Dockerfiles/dovecot/%s:/usr/local/bin/%s\n' $script $script \
+    > docker-compose.override.yml
+fi
 [ "${1:-}" != files ] || exit 0
 # PHP and the templates do not notice changed files by themselves
 find data/web/templates/cache -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +

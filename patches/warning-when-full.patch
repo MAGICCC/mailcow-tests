@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 22:59:16 +0100
+Subject: [PATCH] [Dovecot] Deliver the quota warning to a full mailbox
+
+If one mail takes a mailbox over its limit, the warning did not fit any more and was
+refused: "Quota exceeded". The user was never told, and the next mails were sent back.
+
+The option that turns off the limit for the warning had quotation marks around it.
+There is no shell that removes them, so dovecot-lda took them for a part of the name
+of the setting. It now also uses the quota that mailcow has configured, so that the
+warning itself is counted.
+
+The script is part of the Dovecot image, which has to be built again.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/Dockerfiles/dovecot/quota_notify.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/data/Dockerfiles/dovecot/quota_notify.py b/data/Dockerfiles/dovecot/quota_notify.py
+index 99be7cc..96d0f98 100755
+--- a/data/Dockerfiles/dovecot/quota_notify.py
++++ b/data/Dockerfiles/dovecot/quota_notify.py
+@@ -63,7 +63,7 @@ try:
+   msg.attach(text_part)
+   msg.attach(html_part)
+   msg['To'] = username
+-  p = Popen(['/usr/libexec/dovecot/dovecot-lda', '-d', username, '-o', '"plugin/quota=maildir:User quota:noenforcing"'], stdout=PIPE, stdin=PIPE, stderr=STDOUT)
++  p = Popen(['/usr/libexec/dovecot/dovecot-lda', '-d', username, '-o', 'plugin/quota=dict:Userquota::noenforcing:proxy::sqlquota'], stdout=PIPE, stdin=PIPE, stderr=STDOUT)
+   p.communicate(input=bytes(msg.as_string(), 'utf-8'))
+ 
+   domain = username.split("@")[-1]

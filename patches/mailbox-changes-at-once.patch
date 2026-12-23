@@ -1,0 +1,76 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 22:59:16 +0100
+Subject: [PATCH] [Web] Apply changes of a mailbox at once
+
+Dovecot remembers logins and settings of a mailbox for five minutes. mailcow only
+made it forget them when the members of a mailbox group changed. So after a change
+of the mailbox the old values were still used for up to five minutes:
+- mail to a full mailbox was still sent back after its quota had been raised
+- a disabled or deleted mailbox and an old password still worked for IMAP, POP3
+  and SMTP, and so did deleted app passwords
+
+Use the existing function after every such change.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/inc/functions.app_passwd.inc.php | 2 ++
+ data/web/inc/functions.inc.php            | 2 ++
+ data/web/inc/functions.mailbox.inc.php    | 4 ++++
+ 3 files changed, 8 insertions(+)
+
+diff --git a/data/web/inc/functions.app_passwd.inc.php b/data/web/inc/functions.app_passwd.inc.php
+index 085e22a..7cc60e6 100644
+--- a/data/web/inc/functions.app_passwd.inc.php
++++ b/data/web/inc/functions.app_passwd.inc.php
+@@ -159,6 +159,7 @@ function app_passwd($_action, $_data = null) {
+           ':active' => $active,
+           ':id' => $id
+         ));
++        \Mailcow\Dovecot\DovecotModule::create()->dovecot->flushAuthCache(array($username));
+         $_SESSION['return'][] = array(
+           'type' => 'success',
+           'log' => array(__FUNCTION__, $_action, $_data_log),
+@@ -190,6 +191,7 @@ function app_passwd($_action, $_data = null) {
+         }
+         $stmt = $pdo->prepare("DELETE FROM `app_passwd` WHERE `id`= :id");
+         $stmt->execute(array(':id' => $id));
++        \Mailcow\Dovecot\DovecotModule::create()->dovecot->flushAuthCache(array($mailbox));
+         $_SESSION['return'][] = array(
+           'type' => 'success',
+           'log' => array(__FUNCTION__, $_action, $_data_log),
+diff --git a/data/web/inc/functions.inc.php b/data/web/inc/functions.inc.php
+index 2076ef8..e531e69 100644
+--- a/data/web/inc/functions.inc.php
++++ b/data/web/inc/functions.inc.php
+@@ -1118,6 +1118,7 @@ function edit_user_account($_data) {
+     ));
+     $_SESSION['pending_pw_update'] = false;
+ 
++    \Mailcow\Dovecot\DovecotModule::create()->dovecot->flushAuthCache(array($username));
+     update_sogo_static_view();
+   }
+   // edit password recovery email
+@@ -3394,6 +3395,7 @@ function reset_password($action, $data = null) {
+         ':username' => $username
+       ));
+ 
++      \Mailcow\Dovecot\DovecotModule::create()->dovecot->flushAuthCache(array($username));
+       update_sogo_static_view($username);
+ 
+       $_SESSION['return'][] = array(
+diff --git a/data/web/inc/functions.mailbox.inc.php b/data/web/inc/functions.mailbox.inc.php
+index 8383d53..ee816f5 100644
+--- a/data/web/inc/functions.mailbox.inc.php
++++ b/data/web/inc/functions.mailbox.inc.php
+@@ -6061,6 +6061,10 @@ function mailbox($_action, $_type, $_data = null, $_extra = null) {
+       }
+     break;
+   }
++  if (in_array($_action, array('edit', 'delete')) && $_type == 'mailbox' && !empty($update_sogo_mailboxes)) {
++    // quota, status, password
++    \Mailcow\Dovecot\DovecotModule::create()->dovecot->flushAuthCache(array_unique($update_sogo_mailboxes));
++  }
+   if ($_action != 'get' && in_array($_type, array('domain', 'alias', 'alias_domain', 'resource', 'mailbox')) && getenv('SKIP_SOGO') != "y") {
+     try {
+       if (($_type == 'alias' || $_type == 'resource' || $_type == 'mailbox') && !empty($update_sogo_mailboxes)) {

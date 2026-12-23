@@ -119,7 +119,7 @@ def browser(lab):
 # --- recorder: one line of JSON per test in $E2E_RESULTS, one readable line in $E2E_CONSOLE ---
 
 GROUPS = {"test_1_smoke": "Installation", "test_2_mailflow": "Mail flow", "test_3_security": "Security",
-          "test_4_features": "Mail features", "test_5_web": "Web interface", "test_6_apps": "Mail apps",
+          "test_4_features": "Mail features", "test_4_quota": "Mailbox limits", "test_5_web": "Web interface", "test_6_apps": "Mail apps",
           "test_7_clicks": "Working in the web interface", "test_8_moving": "Moving and sharing mailboxes", "test_9_api": "The API",
           "test_9_health": "Health"}
 MARKS = {"passed": "✓", "failed": "✗", "known bug": "!", "fixed": "✓", "skipped": "-"}

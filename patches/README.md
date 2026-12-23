@@ -17,6 +17,8 @@ of mailcow**: they have only been tried on the test server.
 | [rename-mailbox](rename-mailbox.patch) | After a mailbox got a new name, webmail and calendar can fail, and aliases with several recipients, spam settings, temporary addresses, quarantine and the sending limit keep the old one | `staging`, 2026-12a |
 | [default-quota](default-quota.patch) | The dialog for a new mailbox suggests an unlimited one instead of the default of the domain | `staging`, 2026-12a |
 | [mail-while-dovecot-restarts](mail-while-dovecot-restarts.patch) | Mail that comes in while Dovecot is stopped or restarts is sent back to the sender instead of waiting | `staging`, 2026-12a |
+| [mailbox-changes-at-once](mailbox-changes-at-once.patch) | For up to five minutes a full mailbox stays full after it got more space, and a disabled mailbox, an old password or a deleted app password still works for mail programs | `staging`, 2026-12a |
+| [warning-when-full](warning-when-full.patch) | If one mail takes a mailbox over its limit, the user gets no warning. Needs a new Dovecot image, see below | `staging`, 2026-12a |
 | [php-address](php-address.patch) | If PHP gets another address in Docker's network, the web interface, the API and new logins fail until nginx is restarted | `staging`, 2026-12a |
 | [relay-hosts](relay-hosts.patch) | A colon in the password of a relay host or transport is stored as `\:`, so the login fails. The message after adding one has no name in it | `staging`, 2026-12a |
 | [dkim-import](dkim-import.patch) | A valid DKIM key is refused now and then | `staging`, 2026-12a |
@@ -28,11 +30,13 @@ of mailcow**: they have only been tried on the test server.
 They do not depend on each other and can be applied in any order. As of 23 December 2026. With all of them applied to
 `staging`, [every test passes and 22 of the 24 known bugs are gone](../reports/2026-12-23-202111-staging.md).
 
-Two known bugs have no patch:
+Three known bugs have no patch:
 
 - A phone gets no mail in a mailbox that nothing else has opened yet. The cause is in SOGo, which mailcow only packages.
 - While nginx, PHP or the database is down, a login to send mail is answered with "wrong password" instead of "try again
   later". Dovecot does not tell Postfix the difference, so this needs a bigger change.
+- In a shared folder the limit of the person who writes counts, not that of its owner. Dovecot does not look up the owner's
+  limit.
 
 ## Try them
 
@@ -45,6 +49,18 @@ rm -rf data/web/templates/cache/*/           # compiled pages
 docker compose up -d                         # if docker-compose.yml has changed
 docker compose restart php-fpm-mailcow postfix-mailcow nginx-mailcow
 ```
+
+`warning-when-full` changes a script inside of the Dovecot image. To try it without building the image again, put the changed
+script over the old one in `docker-compose.override.yml`, then run `docker compose up -d`:
+
+```yaml
+services:
+  dovecot-mailcow:
+    volumes:
+      - ./data/Dockerfiles/dovecot/quota_notify.py:/usr/local/bin/quota_notify.py
+```
+
+It has to stay executable: `chmod +x data/Dockerfiles/dovecot/quota_notify.py`.
 
 Undo it with `git apply --reverse`. `./run.sh --patched --branch staging` applies all of them to the test server and runs the
 tests. Bugs that are gone are then reported as fixed.

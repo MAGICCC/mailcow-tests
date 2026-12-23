@@ -1,4 +1,5 @@
 """Mailboxes that move, get a new name or are shared"""
+import os
 import re
 import secrets
 from datetime import datetime, timezone
@@ -66,8 +67,8 @@ def contents(box):
 
 @pytest.fixture(scope="module")
 def imports(api, lab, moving, new_mailbox):
-    """Four sync jobs: a good one, one with a wrong password, one that insists on a valid certificate, and one that
-    wants to connect to mailcow's own containers"""
+    """Five sync jobs: a good one, one with a wrong password, one that insists on a valid certificate, one that wants to
+    connect to mailcow's own containers, and one with more mail than its new mailbox can take"""
     with OldServer(lab.client, lab.home / "peer", new_password()) as old:
         with old.login("mia") as conn:
             store(conn, "INBOX", new_mail("a@peer.test", "mia@peer.test", "Contract"), "\\Seen \\Flagged",
@@ -75,16 +76,22 @@ def imports(api, lab, moving, new_mailbox):
             store(conn, "INBOX", new_mail("a@peer.test", "mia@peer.test", "Newsletter"))
             store(conn, "Gesendete Objekte", new_mail("mia@peer.test", "a@peer.test", "Re: Contract"), "\\Seen")
             store(conn, "Projects.2024", new_mail("a@peer.test", "mia@peer.test", "Plan"), "\\Answered")
+        with old.login("mel") as conn:
+            for number in range(3):
+                msg = new_mail("a@peer.test", "mel@peer.test", f"Photo {number + 1}")
+                msg.add_attachment(os.urandom(400 * 1024), maintype="image", subtype="jpeg", filename="photo.jpg")
+                store(conn, "INBOX", msg)
         found = SimpleNamespace(old=old, jobs={}, boxes={})
         for name, password, host, port, strict in (("mia", old.password, lab.client, old.port, 0),
                                                    ("max", "wrong password", lab.client, old.port, 0),
                                                    ("moe", old.password, lab.client, old.port, 1),
-                                                   ("mob", old.password, "dovecot-mailcow", 993, 0)):
+                                                   ("mob", old.password, "dovecot-mailcow", 993, 0),
+                                                   ("mel", old.password, lab.client, old.port, 0)):
             api.post("add/syncjob_source", {"name": f"e2e {name}", "host": host, "port": port, "enc": "SSL",
                                             "verify_cert": strict, "auth_type": "PLAIN", "scope": "all", "active": 1},
                      f"{host}:{port}" + (", only with a valid certificate" if strict else ""))
             source = next(s["id"] for s in api.get("get/syncjob_source/all") if s["name"] == f"e2e {name}")
-            found.boxes[name] = new_mailbox(name, DOMAIN)
+            found.boxes[name] = new_mailbox(name, DOMAIN, quota=1 if name == "mel" else 100)
             api.post("add/syncjob", {"username": found.boxes[name].address, "source_id": source, "user1": name, "active": 1,
                                      "password1": password, "mins_interval": 60, "automap": 1, "subscribeall": 1},
                      f"{name} -> {found.boxes[name].address}")
@@ -135,6 +142,13 @@ def test_import_refused(api, imports):
         step(f"log of {name}: {found}")
         assert not imports.jobs[name]["success"] and found
         assert not contents(imports.boxes[name])
+
+
+def test_import_too_large(imports):
+    """A sync job brings what fits, and says that the mailbox is full"""
+    job = imports.jobs["mel"]
+    assert len(contents(imports.boxes["mel"])) >= 1
+    assert not job["success"] and "OVERQUOTA" in job["exit_status"]
 
 
 # --- a new name ---

@@ -205,7 +205,7 @@ def test_disabled_mailbox(api, domain, peer, new_mailbox):
 @pytest.mark.known_bug("A mailbox that was just disabled, or whose password was just changed, still logs in over IMAP for "
                        "up to five minutes when someone logged in shortly before. Dovecot caches the login "
                        "(auth_cache_ttl = 300 s) and mailcow does not flush that cache for these changes, although it "
-                       "already does so for group membership changes")
+                       "already does so for group membership changes", patch="mailbox-changes-at-once")
 def test_a_disabled_mailbox_is_locked_out_at_once(api, domain, new_mailbox):
     """A mailbox that is in use is locked out as soon as it is disabled
 
