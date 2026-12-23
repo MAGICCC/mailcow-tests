@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from urllib.parse import urlsplit
 
 from selenium import webdriver
-from selenium.common.exceptions import WebDriverException
+from selenium.common.exceptions import StaleElementReferenceException, WebDriverException
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as expected
@@ -66,6 +66,45 @@ const extra = () => page.scrollWidth - page.clientWidth;
 })();
 """
 
+# Opens every tab, unfolds every row of the tables, shows every tooltip, and notes which entries can be seen. An entry
+# "was seen" if its script code, see script_code(), is in a text, in an attribute or in a field of the page
+SHOW_ALL = IDLE + r"""
+const done = arguments[0], tabs = [...document.querySelectorAll('[data-bs-toggle=tab]')], seen = new Set();
+const note = text => { for (const m of String(text).matchAll(/xss\((?:`|&#0?96;)([\w-]+)/g)) seen.add(m[1]); };
+const read = () => {
+  for (const e of document.querySelectorAll('body, body *')) {
+    for (const a of e.attributes) note(a.value);
+    for (const n of e.childNodes) if (n.nodeType === 3) note(n.data);
+    if ('value' in e) note(e.value);
+  }
+};
+(async () => {
+  for (const tab of tabs.length ? tabs : [null]) {
+    if (tab) tab.click();
+    document.querySelectorAll('.dropdown-menu.show').forEach(menu => menu.classList.remove('show'));
+    await idle();
+    if (window.jQuery && jQuery.fn.dataTable) for (const table of jQuery.fn.dataTable.tables({visible: true}))
+      for (const cell of table.querySelectorAll('tbody tr:not(.parent):not(.child) > td:first-child')) cell.click();
+    await idle();
+    for (const e of document.querySelectorAll('[data-bs-toggle=tooltip]')) if (e.offsetParent) {
+      bootstrap.Tooltip.getOrCreateInstance(e, {animation: false}).show();
+    }
+    await idle();
+    read();
+    for (const e of document.querySelectorAll('[data-bs-toggle=tooltip]')) bootstrap.Tooltip.getInstance(e)?.hide();
+  }
+  done([...seen]);
+})();
+"""
+# in every new page: xss("name") notes that the script code of that entry has run
+XSS = "window.e2eRan = []; window.xss = name => { window.e2eRan.push(String(name)); };"
+
+
+def script_code(name):
+    """A text that would run xss(name) if a page forgot to escape it: in HTML, in an attribute or inside a script"""
+    assert " " not in name, "the code would end at the space"
+    return f"'-xss(`{name}`)-'\"></script><img src=x onerror=xss(`{name}`)>"
+
 
 @dataclass
 class Account:
@@ -90,6 +129,7 @@ class Browser:
         self.driver = webdriver.Chrome(options, Service("/usr/bin/chromedriver"))
         self.driver.set_script_timeout(60)
         self.driver.set_page_load_timeout(60)
+        self.driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {"source": XSS})
 
     def __enter__(self):
         return self
@@ -120,13 +160,16 @@ class Browser:
         self.driver.execute_async_script(IDLE + "idle().then(arguments[0]);")
 
     def shown(self, css, timeout=15):
-        """Waits until the element can be seen"""
-        return WebDriverWait(self.driver, timeout, 0.1).until(
-            expected.visibility_of_element_located((By.CSS_SELECTOR, css)), f"{css} did not appear on {self.path}")
+        """Waits until the element can be seen. Some buttons exist twice, one of them is for small screens"""
+        def visible(driver):
+            return next((e for e in driver.find_elements(By.CSS_SELECTOR, css) if e.is_displayed()), None)
+        return WebDriverWait(self.driver, timeout, 0.1, ignored_exceptions=[StaleElementReferenceException]).until(
+            visible, f"{css} did not appear on {self.path}")
 
     def click(self, css):
-        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", self.shown(css))
-        WebDriverWait(self.driver, 15, 0.1).until(expected.element_to_be_clickable((By.CSS_SELECTOR, css))).click()
+        element = self.shown(css)
+        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", element)
+        WebDriverWait(self.driver, 15, 0.1).until(expected.element_to_be_clickable(element)).click()
 
     def choose(self, name, value):
         """Picks an entry of mailcow's drop-down lists, which hide the real <select>"""
@@ -146,6 +189,29 @@ class Browser:
                 return
             time.sleep(0.3)
         raise AssertionError(f"{css} does not keep what is typed")
+
+    def tab(self, target):
+        """Opens a tab, which may be an entry of a menu. For small screens there is a second button in the page"""
+        self.driver.execute_script(
+            "document.querySelector(`[data-bs-toggle=tab][data-bs-target='${arguments[0]}']`).click()", target)
+        self.shown(target)
+        self.wait_until_loaded()
+
+    def find_row(self, table, text, button):
+        """Searches a table for an entry, so that its button can be clicked. A narrow table hides them behind the first cell"""
+        self.fill(f"#{table}_filter input", text)
+        time.sleep(0.5)  # the search starts a moment after the last letter
+        self.wait_until_loaded()
+        if not self.driver.find_element(By.CSS_SELECTOR, button).is_displayed():
+            self.driver.execute_script("arguments[0].closest('tr').cells[0].click()",
+                                       self.driver.find_element(By.CSS_SELECTOR, button))
+            button = f"tr.child {button}"
+        return button
+
+    def show_all(self):
+        """Opens everything on the page. Returns the script codes that can be seen and those that have run"""
+        seen = self.driver.execute_async_script(SHOW_ALL)
+        return set(seen), set(self.driver.execute_script("return window.e2eRan"))
 
     def submit(self, css):
         """Clicks a button that loads a new page"""

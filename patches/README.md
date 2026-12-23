@@ -1,6 +1,6 @@
 # Fixes for the known bugs
 
-One patch for every bug that the tests have found in mailcow. The reports link to them. They are suggestions and **not part
+Patches for the bugs that the tests have found in mailcow. The reports link to them. They are suggestions and **not part
 of mailcow**: they have only been tried on the test server.
 
 | Patch | What it fixes | Fits |
@@ -14,9 +14,14 @@ of mailcow**: they have only been tried on the test server.
 | [quotation-marks](quotation-marks.patch) | Help texts end at the first quotation mark, backslashes in Turkish and Vietnamese | `staging` |
 | [html-tags-in-translations](html-tags-in-translations.patch) | Misspelled or unclosed tags in 24 translations | `staging` |
 | [mailbox-buttons-too-wide](mailbox-buttons-too-wide.patch) | Buttons above the mailboxes are pushed out of the page in Lithuanian | `staging`, 2026-12a |
+| [rename-mailbox](rename-mailbox.patch) | After a mailbox got a new name, webmail and calendar can fail, and aliases with several recipients, spam settings, temporary addresses, quarantine and the sending limit keep the old one | `staging`, 2026-12a |
+| [default-quota](default-quota.patch) | The dialog for a new mailbox suggests an unlimited one instead of the default of the domain | `staging`, 2026-12a |
 
 They do not depend on each other and can be applied in any order. As of 23 December 2026. With all of them applied to
 `staging`, [every test passes and all nine bugs are gone](../reports/2026-12-23-082111-staging.md).
+
+One known bug has no patch: a phone gets no mail in a mailbox that nothing else has opened yet. The cause is in SOGo, which
+mailcow only packages.
 
 ## Try them
 

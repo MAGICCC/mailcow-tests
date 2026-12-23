@@ -35,6 +35,12 @@ def step(text):
     STEPS.append((time.time(), text))
 
 
+def keep_private(text):
+    """For security holes, because the reports are public. Notes the details only here, on the client VM"""
+    with open(Path.home() / "e2e-private.txt", "a") as f:
+        f.write(f"{time.strftime('%Y-%m-%d %H:%M')}  {text}\n")
+
+
 def tls():
     """Client TLS settings: any certificate is accepted, but nothing older than TLS 1.2"""
     ctx = ssl.create_default_context()
@@ -101,16 +107,16 @@ class Api:
 
 
 class WebLogin:
-    """Browser session of a domain admin. Same API routes, but with the rights of that account."""
+    """Browser session of a domain admin, or with page="/" of a user. Same API routes, but with the rights of that account."""
 
-    def __init__(self, host, user, password):
+    def __init__(self, host, user, password, page="/domainadmin/"):
         self.base = f"https://{host}"
         self.http = requests.Session()
         self.http.verify = False
-        page = self.http.post(f"{self.base}/domainadmin/", timeout=60, data={
-            "login_user": user, "pass_user": password, "csrf_token": self.token("/domainadmin/")})
-        page.raise_for_status()
-        step(f"web login as domain admin {user}: ends at {page.url.removeprefix(self.base)}")
+        self.end = self.http.post(f"{self.base}{page}", timeout=60, data={
+            "login_user": user, "pass_user": password, "csrf_token": self.token(page)})
+        step(f"web login {'as domain admin ' if 'domain' in page else ''}{user}: "
+             f"ends at {self.end.url.removeprefix(self.base)}, HTTP {self.end.status_code}")
 
     def token(self, path="/domainadmin/mailbox"):
         page = self.http.get(self.base + path, timeout=60).text
@@ -131,6 +137,18 @@ class WebLogin:
         result = messages(r.json())
         step(f"as domain admin: edit {route} {', '.join(items)}: {[(m.get('type'), m.get('msg')) for m in result]}")
         return result
+
+
+def dav(lab, user, path="Calendar/", method="PROPFIND", password=None, **options):
+    """A request of a calendar or contacts app"""
+    headers = {"Depth": "0", **options.pop("headers", {})}
+    return requests.request(method, f"https://{lab.mail}/SOGo/dav/{user.address}/{path}", headers=headers, verify=False,
+                            auth=(user.address, password or user.password), timeout=60, **options)
+
+
+def wait_for_webmail(lab, user):
+    """The webmail only learns about a new domain when it starts: add_domain(..., restart_sogo=1), then this"""
+    wait_for("the webmail has restarted", lambda: dav(lab, user).status_code == 207)
 
 
 # --- mail ---
@@ -184,15 +202,28 @@ def new_mail(sender, to, subject="Test", text="Hello from the mailcow test suite
     return msg
 
 
-def virus_mail(sender, to):
+def virus_mail(sender, to, subject="Invoice", filename="invoice.txt"):
     """A mail with the EICAR test virus, a harmless industry standard"""
     # In two parts, so that no virus scanner complains about this file
     eicar = "X5O!P%@AP[4\\PZX54(P^)7CC)7}$" + "EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
     # The random text is needed: the spam filter remembers the verdict for mail with the same content, and tests would
     # pass even with the virus scanner switched off
-    msg = new_mail(sender, to, subject="Invoice", text=f"Invoice {uuid.uuid4()}\n")
-    msg.add_attachment(eicar.encode(), maintype="application", subtype="octet-stream", filename="invoice.txt")
+    msg = new_mail(sender, to, subject=subject, text=f"Invoice {uuid.uuid4()}\n")
+    msg.add_attachment(eicar.encode(), maintype="application", subtype="octet-stream", filename=filename)
     return msg
+
+
+def keep_refused_mail(api):
+    """Turns on the quarantine"""
+    api.post("edit/quarantine", {"items": ["none"], "attr": {
+        "action": "settings", "retention_size": "20", "max_size": "15", "max_age": "365", "max_score": "",
+        "release_format": "raw", "exclude_domains": [], "sender": "", "subject": "", "bcc": "", "redirect": "",
+        "html_tmpl": ""}}, "keep 20 mails per mailbox")
+
+
+def in_quarantine(api, box):
+    return wait_for("mail in quarantine", lambda: next(
+        (q for q in api.get("get/quarantine/all") or [] if q["rcpt"] == box.address), None), 30)
 
 
 def spam_verdict(api, msg):
@@ -278,8 +309,8 @@ class Mailbox:
 
     def wait(self, msg, timeout=TIMEOUT):
         found = wait_for(f"mail in {self.address}", lambda: self.find(msg["Message-ID"]), timeout)
-        spam = found.msg.get("X-Spamd-Result", "").split("\n")[0].split(";")
-        step(f"folder {found.folder}" + (f", spam score {spam[1].strip()}" if len(spam) > 1 else ""))
+        spam = re.search(r"\[(-?[\d.]+) / [\d.]+]", found.msg.get("X-Spamd-Result", ""))
+        step(f"folder {found.folder}" + (f", spam score {spam[1]}" if spam else ""))
         return found
 
     def never_gets(self, msg, seconds=5):

@@ -4,7 +4,7 @@ import secrets
 import pytest
 
 from conftest import new_password
-from helpers import MailServer, dkim_valid, new_mail, on_mailcow, step, wait_for
+from helpers import MailServer, dkim_valid, in_quarantine, keep_refused_mail, new_mail, on_mailcow, step, wait_for
 
 OUTSIDE = "paula@peer.test"
 
@@ -126,15 +126,11 @@ def test_spam_score_per_mailbox(lab, peer, alice, spam_settings):
 
 def test_quarantine_and_release(api, domain, lab, peer, new_mailbox):
     """Refused mail is kept in quarantine and can be released"""
-    api.post("edit/quarantine", {"items": ["none"], "attr": {
-        "action": "settings", "retention_size": "20", "max_size": "15", "max_age": "365", "max_score": "",
-        "release_format": "raw", "exclude_domains": [], "sender": "", "subject": "", "bcc": "", "redirect": "",
-        "html_tmpl": ""}}, "keep 20 mails per mailbox")
+    keep_refused_mail(api)
     box = new_mailbox("quarantine")
     msg = new_mail("mallory@peer.test", box.address, subject="Wrongly refused")
     assert peer.send(msg, box.address, sign=False, source=lab.stranger, helo="stranger.test").code >= 500
-    item = wait_for("mail in quarantine", lambda: next(
-        (q for q in api.get("get/quarantine/all") or [] if q["rcpt"] == box.address), None), 30)
+    item = in_quarantine(api, box)
     step(f"quarantine: \"{item['subject']}\", score {item['score']}")
     assert box.find(msg["Message-ID"]) is None
     api.post("edit/qitem", {"items": [str(item["id"])], "attr": {"action": "release"}}, "release")

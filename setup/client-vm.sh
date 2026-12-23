@@ -11,12 +11,14 @@ step "tunnel to the mailcow VM"
 install_tunnel "$CLIENT_IP" "$MAILCOW_IP" "$CLIENT_TUN" "$STRANGER_TUN" "$ATTACKER_TUN" "$CLIENT_TUN6" "$STRANGER_TUN6"
 
 packages="dnsmasq python3-pytest python3-aiosmtpd python3-dkim python3-dnspython python3-requests openssl
-  chromium chromium-driver python3-selenium python3-pyotp fonts-noto-core fonts-noto-cjk"
+  chromium chromium-driver python3-selenium python3-pyotp fonts-noto-core fonts-noto-cjk dovecot-imapd"
 if ! dpkg -s $packages >/dev/null 2>&1; then
   step "packages"
   apt-get -qq update
   apt-get -qq install -y $packages >/dev/null
 fi
+# the tests start it themselves when they need it, see tests/oldserver.py
+systemctl disable -q --now dovecot dovecot.socket 2>/dev/null || true
 
 step "DKIM key and certificate of the outside mail server (peer.test)"
 install -d -o claude -g claude -m 700 /home/claude/peer

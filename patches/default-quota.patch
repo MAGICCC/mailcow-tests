@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 12:07:48 +0100
+Subject: [PATCH] [Web] Show the default quota of the domain for a new mailbox
+
+The dialog for a new mailbox loads the template "Default" when it opens. Its quota
+is 0, which means unlimited, and replaced the default quota of the domain. Admins
+created unlimited mailboxes without noticing, domain admins got the message
+"Unlimited quota prohibited by ACL". A template that is chosen by hand still sets
+its quota, also an unlimited one.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/js/site/mailbox.js | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/data/web/js/site/mailbox.js b/data/web/js/site/mailbox.js
+index 25e6025..6554461 100644
+--- a/data/web/js/site/mailbox.js
++++ b/data/web/js/site/mailbox.js
+@@ -149,6 +149,8 @@ $(document).ready(function() {
+               'selected': true
+             }));
+             setMailboxTemplateData(data[i].attributes);
++            // without a quota in the template, the default of the domain applies
++            if (!data[i].attributes.quota) auto_fill_quota($('#addSelectDomain').val());
+           } else {
+             $('#mailbox_templates').append($('<option>', {
+               value: data[i].id,

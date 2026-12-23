@@ -6,22 +6,15 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pyotp
 import pytest
-import requests
 from selenium.webdriver.common.virtual_authenticator import VirtualAuthenticatorOptions
 
 from browser import Account, Browser
 from conftest import add_domain, new_password, remove_domain
-from helpers import on_mailcow, step, wait_for
+from helpers import on_mailcow, step, wait_for, wait_for_webmail
 
 ROLES = ["admin", "domain admin", "user"]
 LOGIN_PAGES = ["/", "/admin", "/domainadmin", "/reset-password"]
 BROWSERS = 2  # at the same time, more do not fit into the memory of the client VM
-
-
-@pytest.fixture
-def browser(lab):
-    with Browser(lab.mail) as browser:
-        yield browser
 
 
 def remove_accounts(api, domain, partner):
@@ -62,9 +55,7 @@ def accounts(api, lab, new_mailbox):
                             "filter_type": "prefilter", "active": 1}, f"for {user.address}")
     api.post("add/time_limited_alias", {"username": user.address, "domain": domain, "description": "Shop",
                                         "validity": 1}, f"for {user.address}")
-    wait_for("the webmail has restarted", lambda: requests.request(
-        "PROPFIND", f"https://{lab.web}/SOGo/dav/{user.address}/Calendar/", headers={"Depth": "0"},
-        auth=(user.address, user.password), verify=False, timeout=30).status_code == 207)
+    wait_for_webmail(lab, user)
     alias = next(a["id"] for a in api.get("get/alias/all") if a["address"] == f"info@{domain}")
     edit = [f"/edit/domain/{domain}", f"/edit/mailbox/{user.address}", f"/edit/alias/{alias}"]
     yield {

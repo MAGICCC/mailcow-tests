@@ -1,0 +1,79 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 12:07:48 +0100
+Subject: [PATCH] [Web] Rename a mailbox everywhere
+
+After a mailbox got a new name:
+- aliases with several recipients kept the old address, because only aliases with
+  one recipient were changed. Mail to such an alias got lost for the mailbox.
+- spam settings, blocked and allowed senders, temporary addresses, mail in
+  quarantine and the sending limit stayed with the old address.
+- webmail, calendar and ActiveSync answered with an error (HTTP 501) if the user
+  had never saved any settings in SOGo: sogo-tool rename-user writes the text
+  "(null)" instead of nothing.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/inc/functions.mailbox.inc.php | 35 +++++++++++++++++++++++++-
+ 1 file changed, 34 insertions(+), 1 deletion(-)
+
+diff --git a/data/web/inc/functions.mailbox.inc.php b/data/web/inc/functions.mailbox.inc.php
+index eacd8a6..46b719e 100644
+--- a/data/web/inc/functions.mailbox.inc.php
++++ b/data/web/inc/functions.mailbox.inc.php
+@@ -3298,7 +3298,10 @@ function mailbox($_action, $_type, $_data = null, $_extra = null) {
+               'mailbox_group_imap_grant' => ['owner'],
+               'mailbox_group_sogo_grant' => ['owner'],
+               'mailbox_group_sogo_acl' => ['c_uid'],
+-              'mailbox_group_subscription' => ['username', 'owner']
++              'mailbox_group_subscription' => ['username', 'owner'],
++              'filterconf' => ['object'],
++              'spamalias' => ['goto'],
++              'quarantine' => ['rcpt']
+             ];
+             foreach ($tables as $table => $columns) {
+               foreach ($columns as $column) {
+@@ -3310,6 +3313,16 @@ function mailbox($_action, $_type, $_data = null, $_extra = null) {
+               }
+             }
+ 
++            // Aliases with several recipients
++            $pdo->prepare("UPDATE `alias`
++              SET `goto` = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', `goto`, ','), CONCAT(',', :old_username, ','), CONCAT(',', :new_username, ',')))
++              WHERE FIND_IN_SET(:old_username2, `goto`)")
++              ->execute([
++                ':old_username' => $old_username,
++                ':new_username' => $new_username,
++                ':old_username2' => $old_username
++              ]);
++
+             // Sync sources created by / targeting the mailbox and its OAuth tokens (owner); a PDOException rolls back below
+             \Mailcow\Imapsync\ImapsyncModule::fromGlobals()->sources->onAccountRenamed($old_username, $new_username);
+             // Group memberships and send-as grants follow, group aliases are rebuilt
+@@ -3360,6 +3373,26 @@ function mailbox($_action, $_type, $_data = null, $_extra = null) {
+             'new_username' => $new_username
+           );
+           docker('post', 'sogo-mailcow', 'exec', $exec_fields);
++          // sogo-tool writes the text "(null)" for settings that were never saved, SOGo fails to read that
++          $pdo->prepare("UPDATE `sogo_user_profile`
++            SET `c_defaults` = NULLIF(`c_defaults`, '(null)'), `c_settings` = NULLIF(`c_settings`, '(null)')
++            WHERE `c_uid` = :new_username")
++            ->execute([':new_username' => $new_username]);
++
++          // rename the sending limit
++          try {
++            if ($rl_value = $redis->hGet('RL_VALUE', $old_username)) {
++              $redis->hSet('RL_VALUE', $new_username, $rl_value);
++              $redis->hDel('RL_VALUE', $old_username);
++            }
++          }
++          catch (RedisException $e) {
++            $_SESSION['return'][] = array(
++              'type' => 'danger',
++              'log' => array(__FUNCTION__, $_action, $_type, $_data_log, $_attr),
++              'msg' => array('redis_error', $e)
++            );
++          }
+ 
+           // set imap acls
+           foreach ($imap_acls as $imap_acl) {
