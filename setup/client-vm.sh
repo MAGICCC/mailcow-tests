@@ -10,7 +10,8 @@ step() { echo "[client-vm] $*"; }
 step "tunnel to the mailcow VM"
 install_tunnel "$CLIENT_IP" "$MAILCOW_IP" "$CLIENT_TUN" "$STRANGER_TUN" "$ATTACKER_TUN" "$CLIENT_TUN6" "$STRANGER_TUN6"
 
-packages="dnsmasq python3-pytest python3-aiosmtpd python3-dkim python3-dnspython python3-requests openssl"
+packages="dnsmasq python3-pytest python3-aiosmtpd python3-dkim python3-dnspython python3-requests openssl
+  chromium chromium-driver python3-selenium python3-pyotp fonts-noto-core fonts-noto-cjk"
 if ! dpkg -s $packages >/dev/null 2>&1; then
   step "packages"
   apt-get -qq update

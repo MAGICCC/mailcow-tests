@@ -94,6 +94,7 @@ fi
 say ""
 if [ $ok = yes ]; then
   say "Tests"
+  [ "$slow" = no ] || set -- --languages all "$@"
   tests "" tests --ignore=tests/slow "$@"
   if [ "$slow" = yes ]; then
     say ""; say "Self-healing"

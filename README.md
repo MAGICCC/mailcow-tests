@@ -25,6 +25,7 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 | **Mail flow** | Receiving with SPF, DKIM and DMARC, sending with TLS and DKIM, aliases, attachments, umlauts, POP3, calendar login, full mailbox, open relay, forged senders, spam |
 | **Security** | Viruses, forged colleagues, password guessing and unbanning, app passwords, read-only API key, limits of domain admins |
 | **Mail features** | Filters, forwarding, out-of-office, block and allow lists, spam limit per mailbox, quarantine, catch-all, alias domains, temporary aliases, BCC, footers, sending limits, forced TLS, relay hosts, disabled mailboxes |
+| **Web interface** | In a real Chromium: login and logout, two-factor with an authenticator app, security keys and passkeys, each as admin, domain admin and user. Every page with all its tabs in every language, on a PC and a phone: script errors, missing fields, placeholders in texts, right-to-left. All translated messages |
 | **Backup and restore** (slow) | Fill mailcow, back up, delete everything, restore, compare every mail, password, key, filter and calendar entry |
 | **Reboot** (slow) | Mail accepted right before the reboot arrives, the queue survives |
 | **Update** (slow) | mailcow's own `update.sh` from the release to the branch: the same comparison again, and passwords, settings and changed files of the admin are kept |
@@ -42,6 +43,7 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 ./run.sh --slow --branch staging      # also backup, restore, reboot and update
 ./run.sh -v                           # show every step
 ./run.sh -k quota                     # only tests with "quota" in the name
+./run.sh --languages fr,pt -k 5_web   # only the web interface, in French and Portuguese
 ./run.sh --publish                    # upload the report afterwards
 ```
 
@@ -51,6 +53,8 @@ code is 0 only if everything passed.
 After a run, `results/<run>/` has the report, the full pytest log and mailcow's own logs. Only the report is uploaded, by
 `--publish` or later with `./publish.sh`. Passwords, keys and private addresses are blanked in it. mailcow's own log lines
 are included only for failed tests.
+
+The pages of the web interface are opened in English, German and Arabic, with `--slow` in all languages.
 
 ## Every night
 

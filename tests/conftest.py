@@ -109,8 +109,13 @@ def peer(lab):
 # --- recorder: one line of JSON per test in $E2E_RESULTS, one readable line in $E2E_CONSOLE ---
 
 GROUPS = {"test_1_smoke": "Installation", "test_2_mailflow": "Mail flow", "test_3_security": "Security",
-          "test_4_features": "Mail features", "test_9_health": "Health"}
+          "test_4_features": "Mail features", "test_5_web": "Web interface", "test_9_health": "Health"}
 MARKS = {"passed": "✓", "failed": "✗", "known bug": "!", "fixed": "✓", "skipped": "-"}
+
+
+def pytest_addoption(parser):
+    parser.addoption("--languages", default="en-gb,de-de,ar", help="open the web interface in these languages, or in all. "
+                                                                   "The start of a code is enough")
 
 
 def pytest_configure(config):
@@ -121,7 +126,8 @@ def pytest_collection_modifyitems(items):
     for item in items:
         bug = item.get_closest_marker("known_bug")
         if bug:
-            item.add_marker(pytest.mark.xfail(reason=bug.args[0], strict=False))
+            # only a failed check is the known bug, a broken test is not
+            item.add_marker(pytest.mark.xfail(reason=bug.args[0], strict=False, raises=AssertionError))
 
 
 @pytest.hookimpl(wrapper=True)
@@ -140,7 +146,9 @@ def pytest_runtest_makereport(item, call):
     if report.failed:
         data["outcome"] = "failed"
         where = {"setup": "while preparing the test: ", "teardown": "while cleaning up: "}.get(report.when, "")
-        data["error"] = (data["error"] + "\n" + where + str(call.excinfo.value)).strip()
+        # the browser adds a stack trace of its own, which says nothing
+        text = str(call.excinfo.value).split("\nStacktrace:")[0]
+        data["error"] = (data["error"] + "\n" + where + text).strip()
         data["trace"] = report.longreprtext
     elif hasattr(report, "wasxfail"):
         data["outcome"] = "known bug" if report.skipped else "fixed"
