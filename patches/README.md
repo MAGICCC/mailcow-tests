@@ -26,7 +26,7 @@ of mailcow**: they have only been tried on the test server.
 | [unknown-container](unknown-container.patch) | The status page waits for a minute if a container does not exist any more, for example after an update | `staging`, 2026-12a |
 
 They do not depend on each other and can be applied in any order. As of 23 December 2026. With all of them applied to
-`staging`, [every test passes and 13 of the 14 known bugs are gone](../reports/2026-12-23-131654-staging.md).
+`staging`, [every test passes and 22 of the 24 known bugs are gone](../reports/2026-12-23-202111-staging.md).
 
 Two known bugs have no patch:
 
