@@ -15,4 +15,5 @@ done
 find data/web/templates/cache -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +
 docker compose up -d 2>&1 | tail -1   # if docker-compose.yml has changed
 docker compose restart php-fpm-mailcow postfix-mailcow 2>&1 | tail -1
+docker compose restart nginx-mailcow 2>&1 | tail -1   # it only asks for the address of PHP when it starts
 bash "$HERE/setup/wait-ready.sh"

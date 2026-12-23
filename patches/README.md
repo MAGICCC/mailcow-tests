@@ -17,6 +17,7 @@ of mailcow**: they have only been tried on the test server.
 | [rename-mailbox](rename-mailbox.patch) | After a mailbox got a new name, webmail and calendar can fail, and aliases with several recipients, spam settings, temporary addresses, quarantine and the sending limit keep the old one | `staging`, 2026-12a |
 | [default-quota](default-quota.patch) | The dialog for a new mailbox suggests an unlimited one instead of the default of the domain | `staging`, 2026-12a |
 | [mail-while-dovecot-restarts](mail-while-dovecot-restarts.patch) | Mail that comes in while Dovecot is stopped or restarts is sent back to the sender instead of waiting | `staging`, 2026-12a |
+| [php-address](php-address.patch) | If PHP gets another address in Docker's network, the web interface, the API and new logins fail until nginx is restarted | `staging`, 2026-12a |
 | [relay-hosts](relay-hosts.patch) | A colon in the password of a relay host or transport is stored as `\:`, so the login fails. The message after adding one has no name in it | `staging`, 2026-12a |
 | [dkim-import](dkim-import.patch) | A valid DKIM key is refused now and then | `staging`, 2026-12a |
 | [api-error-messages](api-error-messages.patch) | Many wrong API requests get an empty answer with HTTP 200, and the error shows up in the next answer | `staging`, 2026-12a |
@@ -42,7 +43,7 @@ git apply --check remember-language.patch    # says nothing if the patch fits
 git apply remember-language.patch
 rm -rf data/web/templates/cache/*/           # compiled pages
 docker compose up -d                         # if docker-compose.yml has changed
-docker compose restart php-fpm-mailcow postfix-mailcow
+docker compose restart php-fpm-mailcow postfix-mailcow nginx-mailcow
 ```
 
 Undo it with `git apply --reverse`. `./run.sh --patched --branch staging` applies all of them to the test server and runs the

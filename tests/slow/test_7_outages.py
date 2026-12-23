@@ -14,7 +14,7 @@ from helpers import Mailbox, new_mail, on_mailcow, quiet, step, virus_mail, wait
 from keep import DOMAIN, OUTSIDE, load
 
 # what a mail comes across on its way. The others can fail without anybody noticing it in the mail
-SERVICES = ["clamd", "mysql", "nginx", "olefy", "php-fpm", "postfix-tlspol", "redis", "rspamd", "unbound",
+SERVICES = ["clamd", "nginx", "olefy", "php-fpm", "postfix-tlspol", "redis", "rspamd", "unbound", "mysql",
             pytest.param("dovecot", marks=pytest.mark.known_bug(
                 "Every mail that comes in while Dovecot is stopped or restarts is sent back to the sender: Docker does not know "
                 "the name \"dovecot\" then, and for Postfix an unknown name is a final error", patch="mail-while-dovecot-restarts"))]
@@ -28,10 +28,10 @@ def anna(lab):
 
 @pytest.fixture(scope="module", autouse=True)
 def no_watchdog(lab):
-    """The watchdog would start the services again too early"""
-    on_mailcow(lab, "docker compose stop watchdog-mailcow 2>/dev/null")
+    """The watchdog would start the services again too early. If it was stopped, another container could get its address"""
+    on_mailcow(lab, "docker compose pause watchdog-mailcow 2>/dev/null")
     yield
-    on_mailcow(lab, f"docker compose start watchdog-mailcow 2>/dev/null; {READY}", timeout=600)
+    on_mailcow(lab, f"docker compose unpause watchdog-mailcow 2>/dev/null; {READY}", timeout=600)
 
 
 class Post:
@@ -75,9 +75,14 @@ class Post:
             wait_for(f"{len(self.accepted)} accepted mails have arrived", lambda: self.arrived(self.accepted), 180, pause=5)
 
         def works():
+            """More than once: Postfix has several processes, and each of them has to notice that the outage is over"""
             with quiet():
                 again = Post(self.api, self.anna, self.peer)
-                return all(again.send(outgoing) == 250 for outgoing in (False, True))
+                for _ in range(3 if self.later else 1):
+                    if not all(again.send(outgoing) == 250 for outgoing in (False, True, False)):
+                        return False
+                    time.sleep(2 if self.later else 0)
+                return True
         wait_for("mail in both directions is accepted again", works, 300, pause=5)
         for msg, outgoing in self.later:
             assert (self.anna.send(msg, OUTSIDE) if outgoing else self.peer.send(msg, self.anna.address)).code == 250
@@ -129,6 +134,42 @@ def test_login_while_the_web_server_is_down(lab, api, peer, anna):
         code = Post(api, anna, peer).send(True)
     Post(api, anna, peer).check(lab)
     assert code == 454
+
+
+@pytest.mark.known_bug("nginx asks for the address of PHP only when it starts. If PHP gets another one later, the web interface, the "
+                       "API and logins that Dovecot does not remember fail until somebody restarts nginx. The watchdog does not "
+                       "notice it", patch="php-address")
+def test_php_gets_another_address(lab, api):
+    """The web interface works again if another container has started while PHP was stopped"""
+    # Docker gives every new container the lowest free address
+    begin = """
+address() { docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $1; }
+php=$(docker compose ps -q php-fpm-mailcow) image=$(docker inspect -f '{{.Image}}' $(docker compose ps -q memcached-mailcow))
+old=$(address $php)
+docker stop $php >/dev/null
+for i in 1 2 3 4 5; do
+  docker run -d --rm --name e2e-guest$i --network mailcowdockerized_mailcow-network --entrypoint sleep $image 900 >/dev/null
+  [ "$(address e2e-guest$i)" != "$old" ] || break
+done
+docker start $php >/dev/null
+echo "$old, now $(address $php)" > /tmp/e2e-address"""
+    end = "docker rm -f $(docker ps -aq --filter name=e2e-guest) >/dev/null; " + "; ".join(
+        f"docker compose restart {name}-mailcow 2>/dev/null" for name in ("php-fpm", "nginx"))
+
+    def answers():
+        # without the cookies of the other requests, like describe()
+        r = requests.get(f"{api.base}get/status/version", verify=False, timeout=20,
+                         headers={"X-API-Key": api.http.headers["X-API-Key"]})
+        codes.append(r.status_code)
+        return r.status_code == 200
+    codes = []
+    with outage(lab, "PHP with another address", begin, end):
+        step(f"address of PHP: {on_mailcow(lab, 'cat /tmp/e2e-address')}")
+        try:
+            wait_for("the API answers", answers, 60, pause=3)
+        finally:
+            step(f"last answer of the API: HTTP {codes[-1]}")
+    on_mailcow(lab, READY, timeout=600)
 
 
 def test_dns_is_down(lab, api, peer, anna):

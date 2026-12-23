@@ -10,6 +10,8 @@ SINCE = os.environ.get("E2E_STARTED", "15m")
 # Lines that a program only writes when it has crashed or gives up
 CRASH = re.compile(r"PHP Fatal|Uncaught |Traceback \(most recent|segfault|signal (6|11)\b|core dumped|[Pp]anic: |"
                    r"\b[Ff]atal: |\[emerg\]|killed by signal|Out of memory")
+# Postfix is stopped while it is still starting. PHP does that after its own start, if the database had to be changed
+HARMLESS = "fatal: the Postfix mail system is not running"
 
 
 def test_no_container_crashed(lab):
@@ -49,6 +51,8 @@ def test_no_crash_in_the_logs(lab):
     for line in log.split("\n"):
         service, _, text = line.partition("|")
         service = service.strip().removesuffix("-1").removesuffix("-mailcow")
+        if HARMLESS in text:
+            continue
         if CRASH.search(text):
             crashes.append(f"{service}: {text.strip()[:250]}")
         elif re.search(r"\berror\b", text, re.I) and not re.search(r"rspamd_task_write_log|error: none|hit error limit", text):

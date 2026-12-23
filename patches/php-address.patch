@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 19:27:39 +0100
+Subject: [PATCH] [Nginx] Give PHP a fixed address
+
+nginx looks up the address of phpfpm only when it starts. Docker gives a container
+another address if its old one or a lower one is taken or free at the next start.
+After that the web interface, the API and all logins that ask nginx end with an
+error until nginx is restarted, and the watchdog does not notice it.
+
+SOGo, Redis, Dovecot, Postfix and Unbound already have fixed addresses.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ docker-compose.yml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docker-compose.yml b/docker-compose.yml
+index a62cb00..a1ba53a 100644
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -203,6 +203,7 @@ services:
+         ofelia.job-exec.phpfpm_imapsync_oauth_refresh.command: "/bin/bash -c \"[[ $${MASTER} == y ]] && php /crons/imapsync-oauth-refresh.php || exit 0\""
+       networks:
+         mailcow-network:
++          ipv4_address: ${IPV4_NETWORK:-172.22.1}.247
+           aliases:
+             - phpfpm
+ 
