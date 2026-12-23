@@ -49,7 +49,9 @@ sudo bash setup/client-vm.sh >> "$out/client.log" 2>&1 || say "setting up the cl
 
 ok=yes
 if [ "$prepare" != no ]; then
-  first=$branch; [ "$slow" = yes ] && first=${E2E_BASE:-}   # the long tests begin with a release and update later
+  first=$branch
+  # the long tests begin with a release and update later. The patches are made for the branch, some do not fit a release
+  if [ "$slow" = yes ] && [ "${E2E_PATCHED:-no}" = no ]; then first=${E2E_BASE:-}; fi
   say "Start mailcow${first:+ ($first)}"
   if [ "$prepare" = fresh ]; then
     action "Installation" "Delete mailcow with all its data and restart the server" fresh || ok=no
@@ -87,7 +89,7 @@ if [ "$slow" = yes ]; then
       && tests "$g" tests/slow/test_5_after_reboot.py tests/slow/test_3_check.py
     say ""; say "Update to $target"
     g="Update to $target"
-    if action "$g" "Update from ${E2E_BASE:-the release} to $target" mailcow bash e2e/job/update.sh "$target"; then
+    if action "$g" "Update ${first:+from $first }to $target" mailcow bash e2e/job/update.sh "$target"; then
       tests "$g" tests/slow/test_3_check.py tests/slow/test_6_after_update.py
     else
       ok=no
