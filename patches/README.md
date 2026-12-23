@@ -18,7 +18,7 @@ of mailcow**: they have only been tried on the test server.
 | [default-quota](default-quota.patch) | The dialog for a new mailbox suggests an unlimited one instead of the default of the domain | `staging`, 2026-12a |
 
 They do not depend on each other and can be applied in any order. As of 23 December 2026. With all of them applied to
-`staging`, [every test passes and all nine bugs are gone](../reports/2026-12-23-082111-staging.md).
+`staging`, [every test passes and 13 of the 14 known bugs are gone](../reports/2026-12-23-131654-staging.md).
 
 One known bug has no patch: a phone gets no mail in a mailbox that nothing else has opened yet. The cause is in SOGo, which
 mailcow only packages.
