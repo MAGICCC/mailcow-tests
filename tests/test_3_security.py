@@ -1,7 +1,10 @@
 """Attacks and limits: viruses, password guessing, and accounts that must not do more than they are allowed to."""
+import secrets
+
 import pytest
 
 from conftest import new_password
+from office import MACRO, word_file
 from helpers import Api, Bans, WebLogin, new_mail, port_open, smtp_send, spam_verdict, step, virus_mail, wait_for
 
 OUTSIDE = "paula@peer.test"
@@ -14,6 +17,25 @@ def test_virus_is_refused(api, peer, alice):
     assert 500 <= reply.code < 600, reply
     assert "VIRUS_FOUND" in spam_verdict(api, msg)
     alice.never_gets(msg, 2)
+
+
+@pytest.mark.parametrize("name", ["Invoice.docm", "Invoice.docx"])
+def test_macro_is_refused(api, peer, alice, name):
+    """A Word file with a macro is refused, also if its name hides the macro. Without one it arrives
+
+    The macro only says hello, so this is not about a known virus."""
+    def invoice(macro=None):
+        msg = new_mail(OUTSIDE, alice.address, subject="Invoice", text=f"See attachment, number {secrets.token_hex(8)}\n")
+        msg.add_attachment(word_file(f"Invoice {secrets.token_hex(8)}", macro), maintype="application",
+                           subtype="octet-stream", filename=name)
+        return msg, peer.send(msg, alice.address)
+    msg, reply = invoice(MACRO)
+    assert "OLEFY_MACRO" in spam_verdict(api, msg)
+    assert 500 <= reply.code < 600, reply
+    alice.never_gets(msg, 2)
+    msg, reply = invoice()
+    assert reply.code == 250, reply
+    assert alice.wait(msg).folder == "INBOX"
 
 
 def test_own_domain_cannot_be_forged_from_outside(peer, alice, bob):

@@ -24,8 +24,8 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 |---|---|
 | **Installation** | All containers run, TLS on every port, web interface, API |
 | **Mail flow** | Receiving with SPF, DKIM and DMARC, sending with TLS and DKIM, aliases, attachments, umlauts, POP3, calendar login, full mailbox, open relay, forged senders, spam |
-| **Security** | Viruses, forged colleagues, password guessing and unbanning, app passwords, read-only API key, limits of domain admins |
-| **Mail features** | Filters, forwarding, out-of-office, block and allow lists, spam limit per mailbox, quarantine, catch-all, alias domains, temporary aliases, BCC, footers, sending limits, forced TLS, relay hosts, disabled mailboxes |
+| **Security** | Viruses, Word files with macros, forged colleagues, password guessing and unbanning, app passwords, read-only API key, limits of domain admins |
+| **Mail features** | Filters, forwarding, out-of-office, block and allow lists, spam limit per mailbox, learning from the Junk folder, quarantine and the mail about it, domains with umlauts, catch-all, alias domains, temporary aliases, BCC, footers, sending limits, forced TLS, relay hosts, disabled mailboxes |
 | **Mailbox limits** | Used space is counted correctly, warnings at 80 % and 95 %, what still works in a full mailbox, more space takes effect at once, limits of the domain and of domain admins, shared folders |
 | **Web interface** | In a real Chromium: login and logout, two-factor with an authenticator app, security keys and passkeys, each as admin, domain admin and user. Every page with all its tabs in every language, on a PC and a phone: script errors, missing fields, placeholders in texts, right-to-left. All translated messages |
 | **Mail apps** | Outlook, Thunderbird, iPhone and Mac find the right servers, and every login they are offered works. ActiveSync like on a phone: get, read, send and delete mail, calendar in both directions |

@@ -1,12 +1,18 @@
 """What users and admins can set up: filters, quarantine, lists, aliases, copies, limits and routes."""
+import re
 import secrets
+from urllib.parse import urlsplit
 
 import pytest
+import requests
 
-from conftest import new_password
-from helpers import MailServer, dkim_valid, in_quarantine, keep_refused_mail, new_mail, on_mailcow, step, wait_for
+from browser import HOST
+from conftest import add_domain, new_password, remove_domain
+from helpers import (Mailbox, MailServer, WebLogin, dkim_valid, in_quarantine, keep_refused_mail, new_mail, on_mailcow, quiet,
+                     step, wait_for, wait_for_webmail)
 
 OUTSIDE = "paula@peer.test"
+UMLAUT, UMLAUT_ASCII = "müller.test", "xn--mller-kva.test"
 
 
 def add_filter(api, box, script):
@@ -137,6 +143,95 @@ def test_quarantine_and_release(api, domain, lab, peer, new_mailbox):
     box.wait(msg)
 
 
+def test_quarantine_mail(api, domain, lab, peer, browser, new_mailbox):
+    """The user gets a mail about refused mail. Its links work without a login: one releases, the other one deletes
+
+    Opening a link must not be enough, because virus scanners open every link in a mail. mailcow looks for new mail in the
+    quarantine every 20 minutes, the test starts that job itself."""
+    keep_refused_mail(api)
+    # mailcow remembers for an hour that it has written to an address, even if the mailbox is deleted
+    box = new_mailbox(f"notified-{secrets.token_hex(3)}")
+
+    def notify(how_often):
+        api.post("edit/quarantine_notification", {"items": [box.address], "attr": {"quarantine_notification": how_often}},
+                 f"{how_often} for {box.address}")
+
+    def held():
+        return {q["subject"] for q in api.get("get/quarantine/all") or [] if q["rcpt"] == box.address}
+
+    def look_for_new_mail():
+        on_mailcow(lab, "docker compose exec -T dovecot-mailcow gosu vmail /usr/local/bin/quarantine_notify.py")
+        step("started the job that tells users about their quarantine")
+
+    notify("never")
+    sent = {}
+    for subject in ("Wanted", "Unwanted"):
+        sent[subject] = new_mail("mallory@peer.test", box.address, subject=subject)
+        assert peer.send(sent[subject], box.address, sign=False, source=lab.stranger, helo="stranger.test").code >= 500
+    wait_for("both mails in quarantine", lambda: held() == set(sent), 30)
+    look_for_new_mail()
+    notify("hourly")
+    look_for_new_mail()
+    look_for_new_mail()  # must not tell the user again
+    mail = wait_for("mail about the quarantine", lambda: box.search("SUBJECT", '"Quarantine"'))
+    assert mail.folder == "INBOX"
+    with box.imap() as conn:
+        assert conn.select("INBOX", readonly=True)[1] == [b"1"], "more than one mail"
+    text = mail.msg.get_body(("html",)).get_content()
+    links = {}
+    for row in text.split("<tr>"):
+        for subject in sent:
+            if f"<td>{subject}</td>" in row:
+                links[subject] = dict(re.findall(rf'"https://{HOST}(?=/qhandler/(\w+)/)([^"]+)"', row))
+    step(f"links: { {subject: sorted(found) for subject, found in links.items()} }")
+
+    def follow(subject, action):
+        browser.open(links[subject][action])
+        wait_for("the page shows the mail", lambda: browser.shown("#qid_detail_subj").text == subject, 15)
+        assert subject in held(), "opening the link was enough"
+        browser.submit(f"button[name=quick_{action}]")
+        step(f"{action} \"{subject}\": {browser.shown('.card-body p').text}")
+        assert subject not in held()
+
+    follow("Wanted", "release")
+    assert box.wait(sent["Wanted"]).folder == "INBOX"
+    follow("Unwanted", "delete")
+    box.never_gets(sent["Unwanted"])
+
+
+def test_junk_teaches_the_filter(domain, peer, alice, new_mailbox):
+    """Moving mail to Junk teaches the spam filter, also for other mailboxes. Moving it back undoes that
+
+    One report adds a few points and is not enough to get mail refused, so a single user cannot block it for all others. The
+    spam filter saves what it has learned once a minute."""
+    box, text = new_mailbox("teacher"), " ".join(secrets.token_hex(4) for _ in range(80)) + "\n"
+
+    def send(to):
+        msg = new_mail(OUTSIDE, to.address, subject=f"Offer {secrets.token_hex(3)}", text=text)
+        assert peer.send(msg, to.address).code == 250
+        return to.wait(msg)
+
+    def score():
+        """Sends the same advertisement to somebody else"""
+        with quiet():
+            return float(re.search(r"\[(-?[\d.]+) / ", send(alice).msg["X-Spamd-Result"])[1])
+
+    def move(source, target):
+        with box.imap() as conn:
+            conn.select(source)
+            assert conn.uid("MOVE", "1:*", target)[0] == "OK"
+        assert box.search("SUBJECT", '"Offer"').folder == target
+        step(f"{box.address}: moved the advertisement from {source} to {target}")
+
+    assert send(box).folder == "INBOX"
+    before = score()
+    step(f"score for somebody else: {before}")
+    move("INBOX", "Junk")
+    wait_for("the score for somebody else is at least 2 points worse", lambda: score() >= before + 2, 150, pause=10)
+    move("Junk", "INBOX")
+    wait_for("the score is as good as before", lambda: score() <= before, 150, pause=10)
+
+
 # --- addresses ---
 
 def test_catch_all(api, extra_domain, peer, alice):
@@ -159,6 +254,54 @@ def test_alias_domain(api, domain, peer, alice):
         alice.wait(msg)
     finally:
         api.post("delete/alias-domain", [name], name)
+
+
+@pytest.fixture(scope="module")
+def anna(api, lab, new_mailbox):
+    """A mailbox in müller.test. Mail servers and mailcow's database use the ASCII form of such names"""
+    remove_domain(api, UMLAUT_ASCII)
+    add_domain(api, UMLAUT, restart_sogo=1)
+    password = new_mailbox("anna", UMLAUT).password
+    yield Mailbox(lab.mail, f"anna@{UMLAUT_ASCII}", password)
+    remove_domain(api, UMLAUT_ASCII)
+
+
+def test_umlaut_domain(api, peer, anna):
+    """A domain with an umlaut (müller.test) gets mail, also for an alias, and sends mail with a valid DKIM signature"""
+    shown = api.get(f"get/domain/{UMLAUT_ASCII}")["domain_h_name"]
+    step(f"mailcow shows {shown}")
+    assert shown == UMLAUT
+    api.post("add/alias", {"address": f"info@{UMLAUT}", "goto": f"anna@{UMLAUT}", "active": 1}, f"info@{UMLAUT}")
+    for to in (anna.address, f"info@{UMLAUT_ASCII}"):
+        msg = new_mail(OUTSIDE, to)
+        assert peer.send(msg, to).code == 250
+        assert anna.wait(msg).folder == "INBOX"
+    msg = new_mail(anna.address, OUTSIDE)
+    assert anna.send(msg, OUTSIDE).code == 250
+    assert dkim_valid(peer.wait(msg).raw, record=api.get(f"get/dkim/{UMLAUT_ASCII}")["dkim_txt"])
+
+
+@pytest.mark.known_bug("The web interface and the calendar refuse an umlaut in the address and only know its ASCII form "
+                       "(anna@xn--mller-kva.test). Fixed in staging since 23 December 2026, see mailcow's #7840")
+def test_umlaut_login(lab, anna):
+    """Users can log in to the web interface and the calendar with the umlaut in their address"""
+    wait_for_webmail(lab, anna)
+
+    def web(address, password):
+        return urlsplit(WebLogin(lab.web, address, password, page="/").end.url).path
+
+    def calendar(address, password):
+        # as bytes, or the umlaut would not be sent as UTF-8
+        code = requests.request("PROPFIND", f"https://{lab.mail}/SOGo/dav/{anna.address}/Calendar/", headers={"Depth": "0"},
+                                auth=(address.encode(), password.encode()), verify=False, timeout=60).status_code
+        step(f"calendar login as {address}: HTTP {code}")
+        return code
+    typed, start = f"anna@{UMLAUT}", web(anna.address, anna.password)
+    if start == "/" or calendar(anna.address, anna.password) != 207:
+        pytest.fail("not even the login with the ASCII form works")  # this is not the known bug
+    assert (web(typed, anna.password), calendar(typed, anna.password)) == (start, 207)
+    assert web(typed, "not-the-password") == "/"
+    assert calendar(typed, "not-the-password") == 401
 
 
 def test_temporary_alias(api, domain, peer, alice):
