@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 22:02:29 +0000
+Subject: [PATCH] [Web] Remove everything of a deleted domain or mailbox
+
+When a domain was deleted, its footer, the recipient of the copies of quota
+warnings, and the permission of users in other domains to send as this domain
+stayed. When a mailbox was deleted, its setting for tagged mail stayed. A new
+domain or mailbox with the same name silently got them again.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/inc/functions.mailbox.inc.php | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/data/web/inc/functions.mailbox.inc.php b/data/web/inc/functions.mailbox.inc.php
+index 8383d532..131bb339 100644
+--- a/data/web/inc/functions.mailbox.inc.php
++++ b/data/web/inc/functions.mailbox.inc.php
+@@ -5424,7 +5424,13 @@ function mailbox($_action, $_type, $_data = null, $_extra = null) {
+               ':domain' => $domain,
+             ));
+-            $stmt = $pdo->prepare("DELETE FROM `sender_acl` WHERE `logged_in_as` LIKE :domain");
++            $stmt = $pdo->prepare("DELETE FROM `domain_wide_footer` WHERE `domain` = :domain");
++            $stmt->execute(array(
++              ':domain' => $domain,
++            ));
++            // send_as is "@domain" or an address of the domain
++            $stmt = $pdo->prepare("DELETE FROM `sender_acl` WHERE `logged_in_as` LIKE :domain OR `send_as` LIKE :send_as");
+             $stmt->execute(array(
+               ':domain' => '%@'.$domain,
++              ':send_as' => '%@'.$domain,
+             ));
+             $stmt = $pdo->prepare("DELETE FROM `quota2` WHERE `username` LIKE :domain");
+@@ -5459,4 +5465,5 @@ function mailbox($_action, $_type, $_data = null, $_extra = null) {
+               $redis->hDel('DOMAIN_MAP', $domain);
+               $redis->hDel('RL_VALUE', $domain);
++              $redis->hDel('QW_BCC', $domain);
+             }
+             catch (RedisException $e) {
+@@ -5820,4 +5827,6 @@ function mailbox($_action, $_type, $_data = null, $_extra = null) {
+             try {
+               $redis->hDel('RL_VALUE', $username);
++              $redis->hDel('RCPT_WANTS_SUBJECT_TAG', $username);
++              $redis->hDel('RCPT_WANTS_SUBFOLDER_TAG', $username);
+             }
+             catch (RedisException $e) {
+-- 
+2.47.3
+

@@ -224,6 +224,58 @@ def test_tags(api, base):
     assert left == ["blue"] and not api.get(f"get/mailbox/all?tags={TAG}")
 
 
+@pytest.mark.known_bug("A deleted domain leaves its footer, the recipient for copies of quota warnings, the permission of others to send "
+                       "as this domain, and the settings for tagged mail. A new domain with this name gets them again. Up to "
+                       "2026-12a also alias domains, BCC rules and the DKIM key", patch="deleted-domain-leftovers")
+def test_deleted_domain_leaves_nothing(api, base, lab, new_mailbox):
+    """After a domain was deleted nothing of it is left, so that a new domain with this name starts empty
+
+    One of everything that belongs to a domain is made before. Only the log may still mention it."""
+    name = "gone.test"
+    save_settings(lab)
+
+    def leftovers():
+        """What mentions the domain in the database, in Redis and in the mail folder, without secrets"""
+        found = {line for line in state(lab) if name in line}
+        for folder in on_mailcow(lab, "docker compose exec -T dovecot-mailcow ls /var/vmail").split():
+            if name in folder and not folder.startswith("_"):
+                found.add(f"mail folder: {folder}")
+        return sorted({re.split(r"[:=]", line)[0].strip() for line in found})
+    try:
+        add_domain(api, name, tags=["customer"])
+        # left over from an earlier run. mailcow only shows them again when the domain exists
+        rules = [rule["id"] for rule in api.get("get/bcc/all") or [] if name in rule["local_dest"]]
+        if rules:
+            api.post("delete/bcc", rules, f"of an earlier {name}")
+        box = new_mailbox("vera", name)
+        of_domain = ("domain admin", "alias", "alias domain", "temporary address", "app password", "BCC rule", "rule of a domain",
+                     "rule of a mailbox", "group", "filter")
+        for kind in kinds("gone", name, OTHER, "vera"):
+            if kind.name in of_domain:
+                api.post(f"add/{kind.add}", kind.data, kind.name)
+        for route, attributes, _, _ in settings_of(box.address):
+            api.post(f"edit/{route}", {"items": [box.address], "attr": attributes})
+        api.post("add/bcc", {"local_dest": name, "bcc_dest": "boss@peer.test", "type": "sender", "active": "1"},
+                 f"for all of {name}")
+        api.post("add/mta-sts", {"domain": name, "version": "stsv1", "mode": "testing", "mx": "mail.cow.test", "max_age": 86400,
+                                 "active": 1}, name)
+        api.post("edit/rl-domain", {"items": [name], "attr": {"rl_value": 7, "rl_frame": "h"}}, name)
+        api.post("edit/domain/footer", {"items": [name], "attr": {"html": "<p>Old company</p>", "plain": "Old company"}}, name)
+        api.post("edit/quota_notification_bcc", {"items": ["quota_bcc"], "attr": {
+            "domain": name, "bcc_rcpt": "boss@peer.test", "active": "1"}}, name)
+        api.post("edit/mailbox", {"items": [BOX], "attr": {"sender_acl": [f"@{name}"]}}, f"{BOX} may send as everybody of {name}")
+        step(f"stored in: {', '.join(leftovers())}")
+        api.post("delete/mailbox", [box.address], box.address)
+        api.post("delete/domain", [name], name)
+        left = leftovers()
+        step(f"left: {', '.join(left) or 'nothing'}")
+        assert not left
+    finally:
+        remove_domain(api, name)
+        api.post("edit/mailbox", {"items": [BOX], "attr": {"sender_acl": ["default"]}}, BOX)
+        restore_settings(lab)
+
+
 def test_search(api, base):
     """The search for the tables of the web interface finds and sorts"""
     def search(what, column, text, start=0, length=10):
