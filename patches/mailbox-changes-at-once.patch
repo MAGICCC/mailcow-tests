@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
-Date: Wed, 23 Dec 2026 22:59:16 +0100
+Date: Sun, 27 Dec 2026 13:26:52 +0000
 Subject: [PATCH] [Web] Apply changes of a mailbox at once
 
 Dovecot remembers logins and settings of a mailbox for five minutes. mailcow only
@@ -10,17 +10,35 @@ of the mailbox the old values were still used for up to five minutes:
 - a disabled or deleted mailbox and an old password still worked for IMAP, POP3
   and SMTP, and so did deleted app passwords
 
-Use the existing function after every such change.
+- somebody who left the company, according to LDAP or Keycloak, still had access
+
+Use the existing function after every such change. The comparison with LDAP or
+Keycloak also changes mailboxes, so it has to load docker() too.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ---
- data/web/inc/functions.app_passwd.inc.php | 2 ++
- data/web/inc/functions.inc.php            | 2 ++
- data/web/inc/functions.mailbox.inc.php    | 4 ++++
- 3 files changed, 8 insertions(+)
+ data/conf/phpfpm/crons/identity-sync.php                  | 1 +
+ data/web/inc/functions.app_passwd.inc.php                 | 2 ++
+ data/web/inc/functions.inc.php                            | 2 ++
+ data/web/inc/functions.mailbox.inc.php                    | 4 ++++
+ data/web/inc/lib/mailcow/Identity/IdentityModule.php      | 3 ++-
+ data/web/inc/lib/mailcow/Identity/Service/SyncService.php | 5 ++++-
+ 6 files changed, 15 insertions(+), 2 deletions(-)
 
+diff --git a/data/conf/phpfpm/crons/identity-sync.php b/data/conf/phpfpm/crons/identity-sync.php
+index 11c55bff..bc07abfe 100644
+--- a/data/conf/phpfpm/crons/identity-sync.php
++++ b/data/conf/phpfpm/crons/identity-sync.php
+@@ -43,6 +43,7 @@ function logMsg($priority, $message, $task = "Identity Sync") {
+ }
+ 
+ require_once __DIR__ . '/../web/inc/functions.inc.php';
++require_once __DIR__ . '/../web/inc/functions.docker.inc.php';
+ require_once __DIR__ . '/../web/inc/functions.auth.inc.php';
+ require_once __DIR__ . '/../web/inc/sessions.inc.php';
+ require_once __DIR__ . '/../web/inc/functions.mailbox.inc.php';
 diff --git a/data/web/inc/functions.app_passwd.inc.php b/data/web/inc/functions.app_passwd.inc.php
-index 085e22a..7cc60e6 100644
+index 085e22a8..7cc60e61 100644
 --- a/data/web/inc/functions.app_passwd.inc.php
 +++ b/data/web/inc/functions.app_passwd.inc.php
 @@ -159,6 +159,7 @@ function app_passwd($_action, $_data = null) {
@@ -40,7 +58,7 @@ index 085e22a..7cc60e6 100644
            'type' => 'success',
            'log' => array(__FUNCTION__, $_action, $_data_log),
 diff --git a/data/web/inc/functions.inc.php b/data/web/inc/functions.inc.php
-index 2076ef8..e531e69 100644
+index 2076ef84..e531e699 100644
 --- a/data/web/inc/functions.inc.php
 +++ b/data/web/inc/functions.inc.php
 @@ -1118,6 +1118,7 @@ function edit_user_account($_data) {
@@ -60,7 +78,7 @@ index 2076ef8..e531e69 100644
  
        $_SESSION['return'][] = array(
 diff --git a/data/web/inc/functions.mailbox.inc.php b/data/web/inc/functions.mailbox.inc.php
-index 8383d53..ee816f5 100644
+index 8383d532..ee816f5d 100644
 --- a/data/web/inc/functions.mailbox.inc.php
 +++ b/data/web/inc/functions.mailbox.inc.php
 @@ -6061,6 +6061,10 @@ function mailbox($_action, $_type, $_data = null, $_extra = null) {
@@ -74,3 +92,57 @@ index 8383d53..ee816f5 100644
    if ($_action != 'get' && in_array($_type, array('domain', 'alias', 'alias_domain', 'resource', 'mailbox')) && getenv('SKIP_SOGO') != "y") {
      try {
        if (($_type == 'alias' || $_type == 'resource' || $_type == 'mailbox') && !empty($update_sogo_mailboxes)) {
+diff --git a/data/web/inc/lib/mailcow/Identity/IdentityModule.php b/data/web/inc/lib/mailcow/Identity/IdentityModule.php
+index 04effbeb..d95f6d68 100644
+--- a/data/web/inc/lib/mailcow/Identity/IdentityModule.php
++++ b/data/web/inc/lib/mailcow/Identity/IdentityModule.php
+@@ -8,6 +8,7 @@ use Closure;
+ use LdapRecord\Connection;
+ use Mailcow\Core\ApiResponse;
+ use Mailcow\Core\Context;
++use Mailcow\Dovecot\DovecotModule;
+ use Mailcow\Identity\Controller\IdentityApiController;
+ use Mailcow\Identity\Directory\Directory;
+ use Mailcow\Identity\Directory\KeycloakDirectory;
+@@ -58,7 +59,7 @@ class IdentityModule
+         $directory = fn(): ?Directory => self::directory($config, $ldap);
+         return new self($config,
+             new SyncService($config, $directory, $repo, $runs, new SyncPlanner(), $groups->idp, $groups->templates, new LegacyAccounts(),
+-                SogoModule::create()->sogo),
++                SogoModule::create()->sogo, DovecotModule::create()->dovecot),
+             new LinkService($repo), $status, new IdentityApiController($status, new ApiResponse()));
+     }
+ 
+diff --git a/data/web/inc/lib/mailcow/Identity/Service/SyncService.php b/data/web/inc/lib/mailcow/Identity/Service/SyncService.php
+index e953edee..8e35bb0f 100644
+--- a/data/web/inc/lib/mailcow/Identity/Service/SyncService.php
++++ b/data/web/inc/lib/mailcow/Identity/Service/SyncService.php
+@@ -6,6 +6,7 @@ namespace Mailcow\Identity\Service;
+ 
+ use Closure;
+ use Mailcow\Core\UserError;
++use Mailcow\Dovecot\Service\DovecotService;
+ use Mailcow\Identity\Directory\Directory;
+ use Mailcow\Identity\Directory\DirectoryException;
+ use Mailcow\Identity\Legacy\LegacyAccounts;
+@@ -41,7 +42,8 @@ class SyncService
+         private IdpSyncService $groups,
+         private TemplateService $templates,
+         private LegacyAccounts $legacy,
+-        private SogoService $sogo
++        private SogoService $sogo,
++        private DovecotService $dovecot
+     ) {
+     }
+ 
+@@ -143,6 +145,7 @@ class SyncService
+             $this->repo->setIdpDisabled($username, $provider, false);
+         }
+         $this->sogo->refreshStaticView(array_merge($plan->deactivate, $plan->restore));
++        $this->dovecot->flushAuthCache(array_merge($plan->deactivate, $plan->restore));
+         $changed = [];
+         $errors = array_merge($errors, $this->applyGroups($plan, $changed));
+         [$updateErrors, $updated] = $this->applyUpdates($plan, $changed);
+-- 
+2.47.3
+
