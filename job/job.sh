@@ -107,6 +107,8 @@ if [ $ok = yes ]; then
     tests "Self-healing" tests/slow/test_7_self_healing.py
     say ""; say "Outages"
     tests "Outages" tests/slow/test_7_outages.py
+    say ""; say "Certificates"
+    tests "Certificates" tests/slow/test_7_certificates.py
     say ""; say "IPv6"
     g=IPv6
     tests "$g" tests/slow/test_8_ipv6_off.py

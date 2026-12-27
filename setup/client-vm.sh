@@ -11,14 +11,14 @@ step "tunnel to the mailcow VM"
 install_tunnel "$CLIENT_IP" "$MAILCOW_IP" "$CLIENT_TUN" "$STRANGER_TUN" "$ATTACKER_TUN" "$CLIENT_TUN6" "$STRANGER_TUN6"
 
 packages="dnsmasq python3-pytest python3-aiosmtpd python3-dkim python3-dnspython python3-requests openssl
-  chromium chromium-driver python3-selenium python3-pyotp fonts-noto-core fonts-noto-cjk dovecot-imapd"
+  chromium chromium-driver python3-selenium python3-pyotp fonts-noto-core fonts-noto-cjk dovecot-imapd slapd python3-ldap3 pebble"
 if ! dpkg -s $packages >/dev/null 2>&1; then
   step "packages"
   apt-get -qq update
   apt-get -qq install -y $packages >/dev/null
 fi
-# the tests start it themselves when they need it, see tests/oldserver.py
-systemctl disable -q --now dovecot dovecot.socket 2>/dev/null || true
+# the tests start them themselves when they need them, see tests/oldserver.py and tests/directory.py
+for unit in dovecot dovecot.socket slapd; do systemctl disable -q --now $unit 2>/dev/null || true; done
 
 step "DKIM key and certificate of the outside mail server (peer.test)"
 install -d -o claude -g claude -m 700 /home/claude/peer
@@ -44,6 +44,8 @@ local-ttl=5
 # mailcow: server mail.cow.test, mail domain cow.test
 host-record=mail.cow.test,$MAILCOW_TUN
 mx-host=cow.test,mail.cow.test,10
+# every name in this domain leads to mailcow, for the certificates
+address=/cert.test/$MAILCOW_TUN
 txt-record=cow.test,"v=spf1 mx -all"
 txt-record=_dmarc.cow.test,"v=DMARC1; p=reject"
 # outside mail server, everything set up correctly

@@ -31,6 +31,7 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 | **Mail apps** | Outlook, Thunderbird, iPhone and Mac find the right servers, and every login they are offered works. ActiveSync like on a phone: get, read, send and delete mail, calendar in both directions |
 | **Webmail** | By clicking: read, write and delete mail. Contacts from the phone and colleagues are suggested as recipients. Invitations to colleagues and to guests outside, rooms that cannot be booked twice |
 | **Working in the web interface** | By clicking, as admin and domain admin: add, change and remove a domain, a mailbox and an alias, each checked with real mail. Users change their password, or reset a forgotten one by mail. Script code in names, descriptions, mail and logins never runs on any page |
+| **Accounts of a company** | Login through LDAP and OpenID Connect: a mailbox with the first login, new passwords, people who leave and their successors, forged answers of the login page, the directory is down |
 | **Moving and sharing mailboxes** | Import from another server with folders, flags and dates, also into a mailbox that is too small, renaming a mailbox with everything that belongs to it, shared folders, groups, sending as another address |
 | **The API** | Everything can be added, read, changed and deleted, and every setting is stored. A deleted domain leaves nothing behind. All 110 read routes answer what mailcow's documentation promises. Wrong requests get an error. An admin, a domain admin, a user, a read-only key and nobody at all try every route: who may do what |
 | **Backup and restore** (slow) | Fill mailcow, back up, delete everything, restore, compare every mail, password, key, filter and calendar entry |
@@ -38,6 +39,7 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 | **Update** (slow) | mailcow's own `update.sh` from the release to the branch: the same comparison again, and passwords, settings and changed files of the admin are kept |
 | **Self-healing** (slow) | Every container is crashed once, comes back by itself and has to do its job again: ClamAV finds a virus, the ban service bans, the scheduler runs a job. A frozen Dovecot is restarted by the watchdog |
 | **Outages** (slow) | Ten services are stopped one after the other, no DNS server answers, the disk is full, the power fails while mail comes in, PHP gets another address. No mail that was accepted may get lost, and none may be refused for good |
+| **Certificates** (slow) | From an own certificate authority: the first one, more names, renewal before the old one ends, the authority is down, a certificate per domain. Every service has to show the new one |
 | **IPv6** (slow) | No open relay over IPv6, with IPv6 turned off and on. Receiving and sending over IPv6 |
 | **Health** | After all other tests: no crashed container, no restart by the watchdog, enough memory, no crash in the logs |
 
