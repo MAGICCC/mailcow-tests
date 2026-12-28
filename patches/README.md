@@ -5,14 +5,14 @@ of mailcow**: they have only been tried on the test server.
 
 | Patch | What it fixes | Fits |
 |---|---|---|
-| [message-placeholders](message-placeholders.patch) | All pages stay blank after certain messages in Romanian, Spanish, Hungarian, Korean and Slovenian | `staging`, 2026-12a |
+| [message-placeholders](message-placeholders.patch) | All pages stay blank after certain messages in Romanian, Spanish, Hungarian, Korean and Slovenian. Already fixed in `staging`, the next release will have it | 2026-12a, 2026-12b |
 | [mailboxes-of-unknown-domain](mailboxes-of-unknown-domain.patch) | The API returns the mailboxes of all domains if a domain does not exist | `staging`, 2026-12a |
 | [restore-after-installation](restore-after-installation.patch) | A new mailcow cannot restore a backup before its first update. For servers that are already installed, `update.sh` does the same | `staging`, 2026-12a |
 | [right-to-left](right-to-left.patch) | Arabic is shown from left to right | `staging`, 2026-12a |
 | [remember-language](remember-language.patch) | The chosen language is forgotten after the session | `staging`, 2026-12a |
 | [empty-lists](empty-lists.patch) | Script error on the mail page while lists are empty | `staging`, 2026-12a |
 | [quotation-marks](quotation-marks.patch) | Help texts end at the first quotation mark, backslashes in Turkish and Vietnamese | `staging` |
-| [html-tags-in-translations](html-tags-in-translations.patch) | Misspelled or unclosed tags in 24 translations | `staging` |
+| [html-tags-in-translations](html-tags-in-translations.patch) | Misspelled or unclosed tags in 24 translations. Already fixed in `staging`, the next release will have it | 2026-12b |
 | [mailbox-buttons-too-wide](mailbox-buttons-too-wide.patch) | Buttons above the mailboxes are pushed out of the page in Lithuanian | `staging`, 2026-12a |
 | [rename-mailbox](rename-mailbox.patch) | After a mailbox got a new name, webmail and calendar can fail, and aliases with several recipients, spam settings, temporary addresses, quarantine and the sending limit keep the old one | `staging`, 2026-12a |
 | [default-quota](default-quota.patch) | The dialog for a new mailbox suggests an unlimited one instead of the default of the domain | `staging`, 2026-12a |
