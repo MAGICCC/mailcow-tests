@@ -6,6 +6,7 @@ Passwords and keys never go into a step.
 import imaplib
 import json
 import re
+import shlex
 import smtplib
 import socket
 import ssl
@@ -103,6 +104,22 @@ def on_mailcow(lab, command, timeout=300):
                        timeout=timeout)
     assert r.returncode == 0, f"{command}: {r.stderr.strip()[-300:]}"
     return r.stdout.strip()
+
+
+def sql(lab, query):
+    """Rows of mailcow's database, one per line"""
+    return on_mailcow(lab, "docker compose exec -T mysql-mailcow sh -c "
+                           "'mariadb -N -u$MYSQL_USER -p$MYSQL_PASSWORD $MYSQL_DATABASE -e \"$0\"' " + shlex.quote(query))
+
+
+def run_job(lab, service, job):
+    """Runs one of mailcow's regular jobs now, with the command that is in docker-compose.yml"""
+    container = f"mailcowdockerized-{service}-mailcow-1"
+    labels = json.loads(on_mailcow(lab, f"docker inspect -f '{{{{json .Config.Labels}}}}' {container}"))
+    command, when = (labels[f"ofelia.job-exec.{job}.{what}"] for what in ("command", "schedule"))
+    answer = on_mailcow(lab, f"docker exec {container} {shlex.join(shlex.split(command))} 2>&1")
+    step(f"ran the job {job} ({when}){': ' + answer if answer else ''}")
+    return answer
 
 
 # --- mailcow API and web interface ---
@@ -246,12 +263,12 @@ def virus_mail(sender, to, subject="Invoice", filename="invoice.txt"):
     return msg
 
 
-def keep_refused_mail(api):
+def keep_refused_mail(api, **changes):
     """Turns on the quarantine"""
     api.post("edit/quarantine", {"items": ["none"], "attr": {
         "action": "settings", "retention_size": "20", "max_size": "15", "max_age": "365", "max_score": "",
         "release_format": "raw", "exclude_domains": [], "sender": "", "subject": "", "bcc": "", "redirect": "",
-        "html_tmpl": ""}}, "keep 20 mails per mailbox")
+        "html_tmpl": "", **changes}}, ", ".join(f"{k} {v}" for k, v in changes.items()) or "keep 20 mails per mailbox")
 
 
 def in_quarantine(api, box):

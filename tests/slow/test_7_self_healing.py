@@ -1,10 +1,14 @@
-"""Does mailcow get back on its feet by itself when one of its services fails?"""
+"""Does mailcow get back on its feet by itself when one of its services fails, and does the admin hear about it?"""
+import json
+import secrets
+import threading
 import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 import requests
 
-from helpers import Bans, Mailbox, new_mail, on_mailcow, port_open, spam_verdict, step, virus_mail, wait_for
+from helpers import Bans, Mailbox, new_mail, on_mailcow, port_open, quiet, smtp_send, spam_verdict, step, virus_mail, wait_for
 from keep import DOMAIN, OUTSIDE, load
 
 
@@ -40,8 +44,120 @@ def everything_works(lab, api, peer, anna):
     return False
 
 
-def test_frozen_service_is_restarted(lab, api, peer, anna):
-    """A frozen service is noticed and restarted by the watchdog
+# --- alerts of the watchdog ---
+
+ADMINS = {"admin@peer.test", "boss@peer.test"}
+EXAMPLE = "grep -m1 '^#WATCHDOG_NOTIFY_WEBHOOK_BODY=' mailcow.conf | cut -c2-"
+CONF = "/root/e2e-mailcow.conf"  # as it was before these tests
+RESTORE = f"""
+if [ -f {CONF} ]; then
+  cat {CONF} > mailcow.conf && rm {CONF}
+  docker compose up -d --no-deps --quiet-pull watchdog-mailcow 2>&1
+fi
+"""
+
+
+class Chat(ThreadingHTTPServer):
+    """A web address that takes messages, like those of Discord or Slack"""
+
+    def __init__(self, ip):
+        chat = self
+        self.got, self.broken = [], []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = self.rfile.read(int(self.headers["Content-Length"])).decode()
+                try:
+                    chat.got.append(json.loads(body)["content"])
+                except (ValueError, KeyError):
+                    chat.broken.append(body)
+                self.send_response(204)
+                self.end_headers()
+
+            def log_message(self, *_):
+                pass
+        super().__init__((ip, 8099), Handler)
+        self.url = f"http://{ip}:8099/alerts"
+
+
+@pytest.fixture(scope="module")
+def alert(lab, peer):
+    """Turns on the alerts by mail and to a web address. Returns a function that waits for one in both ways"""
+    on_mailcow(lab, RESTORE)  # left over from an interrupted run
+    # the example for the text in mailcow.conf has a bug, see test_example_for_alerts
+    text = """'{"username": "mailcow Watchdog", "content": "**${SUBJECT}**\\n${BODY}"}'"""
+    chat = Chat(lab.client)
+    threading.Thread(target=chat.serve_forever, daemon=True).start()
+    first = len(peer.inbox)
+
+    def arrives(subject, words, timeout=150):
+        def by_mail():
+            return [m for m in peer.inbox[first:] if subject in m.msg["Subject"]]
+        wait_for(f"mail \"{subject}\" to {len(ADMINS)} admins", lambda: {to for m in by_mail() for to in m.to} == ADMINS,
+                 timeout, pause=2)
+        message = wait_for("the same in the chat", lambda: next((c for c in chat.got if subject in c.split("\n")[0]), None), 20)
+        mail = by_mail()[0]
+        step(f"from {mail.msg['From']}: {' '.join(mail.msg.get_content().split())[:160]}")
+        assert words in mail.msg.get_content(), "the mail does not say what has happened"
+        assert words in message, "the message in the chat does not say what has happened"
+        assert not chat.broken, f"not valid JSON: {chat.broken[0][:300]}"
+    try:
+        on_mailcow(lab, f"""cp -p mailcow.conf {CONF}
+cat >> mailcow.conf <<'X'
+WATCHDOG_NOTIFY_EMAIL={",".join(sorted(ADMINS))}
+WATCHDOG_NOTIFY_WEBHOOK={chat.url}
+WATCHDOG_NOTIFY_WEBHOOK_BODY={text}
+WATCHDOG_NOTIFY_BAN=y
+X
+docker compose up -d --no-deps --quiet-pull watchdog-mailcow 2>&1""")
+        step("turned on alerts by mail and webhook in mailcow.conf")
+        yield arrives
+    finally:
+        on_mailcow(lab, RESTORE)
+        chat.shutdown()
+        chat.server_close()
+
+
+@pytest.mark.known_bug("The example for WATCHDOG_NOTIFY_WEBHOOK_BODY in the mailcow.conf of a new installation has lost its "
+                       "placeholders. If somebody uses it, every alert says only \"****\"", patch="webhook-example")
+def test_example_for_alerts(lab):
+    """The example in mailcow.conf for alerts to a chat has places for the subject and the text"""
+    example = on_mailcow(lab, EXAMPLE)
+    step(f"mailcow.conf: {example}")
+    assert "SUBJECT" in example and "{BODY}" in example
+
+
+def test_alerts(api, lab, domain, new_mailbox, alert):
+    """The watchdog tells the admins that it has started, that somebody guesses passwords and that a mailbox sends too much
+
+    By mail and to a web address, as for Discord or Slack."""
+    alert("Watchdog ALERT: watchdog-mailcow", "Watchdog started monitoring mailcow.")
+    box = new_mailbox(f"hacked-{secrets.token_hex(3)}")
+    api.post("edit/rl-mbox", {"items": [box.address], "attr": {"rl_value": 1, "rl_frame": "h"}}, "1 per hour")
+    assert [box.send(new_mail(box.address, OUTSIDE), OUTSIDE).code < 400 for _ in range(2)] == [True, False]
+    bans, network = Bans(api), f"{lab.attacker}/32"
+    bans.set(max_attempts=3)
+    try:
+        for number in range(8):
+            if not port_open(lab.mail, 465, lab.attacker):
+                break
+            try:
+                with quiet():
+                    smtp_send(lab.mail, 465, box.address, OUTSIDE, b"", login=(box.address, f"guess-{number}"),
+                              source=lab.attacker, timeout=15)
+            except OSError:
+                pass  # blocked in the middle of it
+        step(f"{lab.attacker} has guessed passwords")
+        alert(f"IP ban: {network}", f"Banned network: {network}")
+        alert("Watchdog ALERT: ratelimit", box.address)
+    finally:
+        bans.restore()
+        if not port_open(lab.mail, 465, lab.attacker):
+            bans.unban(network)
+
+
+def test_frozen_service_is_restarted(lab, api, peer, anna, alert):
+    """A frozen service is noticed and restarted by the watchdog, and the admins are told
 
     Dovecot is frozen: the container still runs but answers nothing. Docker does not see that, only mailcow's watchdog."""
     age = state(lab, "dovecot")[1]
@@ -55,6 +171,7 @@ def test_frozen_service_is_restarted(lab, api, peer, anna):
         wait_for("the watchdog has restarted it", lambda: state(lab, "dovecot")[0] not in (0, old), 600, pause=5)
     finally:
         on_mailcow(lab, "docker unpause mailcowdockerized-dovecot-mailcow-1 2>/dev/null || true")
+    alert("Watchdog ALERT: dovecot-mailcow", "CRITICAL", 60)
     wait_for("mail works again", lambda: everything_works(lab, api, peer, anna), 120)
 
 

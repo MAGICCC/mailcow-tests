@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 16:06:03 +0000
+Subject: [PATCH] [Watchdog] Keep the placeholders in the example for webhooks
+
+generate_config.sh writes mailcow.conf with a here-document, and there the
+shell replaced ${SUBJECT} and ${BODY} by nothing. Whoever used the example of a
+new installation got "****" as the text of every alert. update.sh adds the
+example in the right way, so only new installations had it wrong. An existing
+mailcow.conf is not changed.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ generate_config.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/generate_config.sh b/generate_config.sh
+index 8ca848cd..495c83c0 100755
+--- a/generate_config.sh
++++ b/generate_config.sh
+@@ -377,7 +377,7 @@ USE_WATCHDOG=y
+ #WATCHDOG_NOTIFY_WEBHOOK=https://discord.com/api/webhooks/XXXXXXXXXXXXXXXXXXX/XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+ # JSON body included in the webhook POST request. Needs to be in single quotes.
+ # Following variables are available: SUBJECT, BODY
+-#WATCHDOG_NOTIFY_WEBHOOK_BODY='{"username": "mailcow Watchdog", "content": "**${SUBJECT}**\n${BODY}"}'
++#WATCHDOG_NOTIFY_WEBHOOK_BODY='{"username": "mailcow Watchdog", "content": "**\${SUBJECT}**\n\${BODY}"}'
+ 
+ # Notify about banned IP (includes whois lookup)
+ WATCHDOG_NOTIFY_BAN=n
+-- 
+2.47.3
+

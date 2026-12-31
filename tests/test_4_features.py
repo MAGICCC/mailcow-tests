@@ -314,6 +314,68 @@ def test_temporary_alias(api, domain, peer, alice):
     assert peer.send(new_mail(OUTSIDE, address), address).code == 550
 
 
+@pytest.fixture
+def tagged(api, domain, new_mailbox):
+    """A mailbox, and how to choose what happens to its plus addresses"""
+    box = new_mailbox(f"tagged-{secrets.token_hex(3)}")
+
+    def choose(what):
+        api.post("edit/delimiter_action", {"items": [box.address], "attr": {"tagged_mail_handler": what}},
+                 f"{what} for {box.address}")
+    return box, choose
+
+
+def test_plus_address_subfolder(api, domain, peer, bob, tagged):
+    """Mail to box+shop@ goes into the folder Shop, if the user has chosen that
+
+    From outside, from a colleague and through an alias. A folder that is already there is used as it is written. Mail
+    without a tag stays in the inbox, and nobody outside can choose for the user with a header."""
+    box, choose = tagged
+    alias = f"sales-{secrets.token_hex(3)}@{domain}"
+    api.post("add/alias", {"address": alias, "goto": box.address, "active": 1}, f"{alias} -> {box.address}")
+    with box.imap() as conn:
+        assert conn.create("INBOX/NEWS")[0] == "OK"
+
+    def folder_of(to, by=None, **headers):
+        sender = by.address if by else f"p-{secrets.token_hex(4)}@peer.test"
+        msg = new_mail(sender, to, **headers)
+        assert (by or peer).send(msg, to).code == 250
+        with quiet():
+            folder = box.wait(msg).folder
+        step(f"mail to {to}: {folder}")
+        return folder
+
+    def plus(tag, address=box.address):
+        return address.replace("@", f"+{tag}@")
+    assert folder_of(plus("shop")) == "INBOX"
+    assert folder_of(plus("shop"), X_Moo_Tag="YES") == "INBOX", "somebody outside can choose the folder"
+    choose("subfolder")
+    assert folder_of(plus("shop")) == "INBOX/Shop"
+    assert folder_of(plus("shop")) == "INBOX/Shop"
+    assert folder_of(plus("shop"), by=bob) == "INBOX/Shop"
+    assert folder_of(plus("NEWS")) == "INBOX/NEWS"
+    assert folder_of(plus("party", alias)) == "INBOX/Party"
+    assert folder_of(box.address) == "INBOX"
+    choose("none")
+    assert folder_of(plus("shop")) == "INBOX"
+
+
+@pytest.mark.parametrize("subject", ["Your order", "Grüße aus Köln ✓", "A very long subject with many words, " * 5 + "at last"],
+                         ids=["short", "umlauts", "long"])
+def test_plus_address_subject(peer, tagged, subject):
+    """Mail to box+shop@ gets [shop] in front of its subject, if the user has chosen that. The rest stays as it was"""
+    box, choose = tagged
+    choose("subject")
+    for to, expected in ((box.address.replace("@", "+shop@"), f"[shop] {subject}"), (box.address, subject)):
+        msg = new_mail(f"p-{secrets.token_hex(4)}@peer.test", to, subject=subject, text="Schöne Grüße\n")
+        assert peer.send(msg, to).code == 250
+        found = box.wait(msg)
+        step(f"mail to {to}: \"{found.msg['Subject']}\"")
+        assert found.folder == "INBOX"
+        assert found.msg.get_all("Subject") == [expected]
+        assert found.msg.get_content().strip() == "Schöne Grüße"
+
+
 def test_bcc_copy(api, domain, peer, bob, new_mailbox):
     """A BCC rule sends a copy of incoming mail to a second mailbox"""
     boss = new_mailbox("boss")
