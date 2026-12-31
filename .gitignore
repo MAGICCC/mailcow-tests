@@ -1,0 +1,7 @@
+# made by pages.py and Zensical
+/docs/index.md
+/docs/tests/
+/site/
+/.cache/
+__pycache__/
+/suite

@@ -1,0 +1,20 @@
+/* tests: the time at the right end of the title, the steps with their times in a column */
+.md-typeset summary .time { float: right; margin-left: 1em; font-weight: 400; color: var(--md-default-fg-color--light); }
+.md-typeset ol.steps { margin: 1em 0; padding: 0; list-style: none; font: .68rem/1.6 var(--md-code-font-family, monospace); }
+.md-typeset ol.steps li { display: flex; gap: 1em; margin: 0; padding: .3em 0; border-top: .05rem solid var(--md-default-fg-color--lightest); }
+.md-typeset ol.steps span:first-child { flex: 0 0 4.6em; text-align: right; color: var(--md-default-fg-color--light); }
+.md-typeset ol.steps span:last-child { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* the picture on the setup page */
+.setup { overflow-x: auto; }
+.setup svg { display: block; min-width: 34rem; width: 100%; max-width: 40rem; height: auto; margin: 0 auto; }
+.setup text { fill: var(--md-default-fg-color); font: 15px var(--md-text-font-family, sans-serif); }
+.setup .small { font-size: 13px; }
+.setup .bold { font-weight: 700; }
+.setup rect { fill: var(--md-default-bg-color); stroke: var(--md-default-fg-color--light); stroke-width: 1.5; }
+.setup .tunnel { fill: var(--md-accent-fg-color--transparent); stroke: var(--md-accent-fg-color); stroke-dasharray: 5 4; }
+.setup .line { fill: none; stroke: var(--md-default-fg-color--light); stroke-width: 2; }
+.setup marker path { fill: var(--md-default-fg-color--light); }
+
+/* addresses in tables stay in one piece, the table scrolls on a phone */
+.md-typeset td code { white-space: nowrap; }

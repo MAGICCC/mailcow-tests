@@ -1,0 +1,79 @@
+# pages.py writes docs/index.md and docs/tests/ first, see README.md
+[project]
+site_name = "mailcow-tests"
+site_url = "https://magiccc.github.io/mailcow-tests/"
+site_description = "End-to-end tests for mailcow: dockerized, with real mail on real servers"
+copyright = "An independent project, not part of mailcow."
+repo_url = "https://github.com/MAGICCC/mailcow-tests"
+repo_name = "MAGICCC/mailcow-tests"
+extra_css = ["stylesheets/extra.css"]
+nav = [
+  { "Setup" = "index.md" },
+  { "Tests" = [
+    "tests/index.md",
+    { "Installation" = "tests/installation.md" },
+    { "Mail flow" = "tests/mail-flow.md" },
+    { "Security" = "tests/security.md" },
+    { "Mail features" = "tests/mail-features.md" },
+    { "Mailbox limits" = "tests/mailbox-limits.md" },
+    { "Web interface" = "tests/web-interface.md" },
+    { "Mail apps" = "tests/mail-apps.md" },
+    { "Webmail" = "tests/webmail.md" },
+    { "Working in the web interface" = "tests/working-in-the-web-interface.md" },
+    { "Accounts of a company" = "tests/accounts-of-a-company.md" },
+    { "Moving and sharing mailboxes" = "tests/moving-and-sharing-mailboxes.md" },
+    { "The API" = "tests/the-api.md" },
+    { "Health" = "tests/health.md" },
+    { "Backup and restore" = "tests/backup-and-restore.md" },
+    { "Reboot" = "tests/reboot.md" },
+    { "Self-healing" = "tests/self-healing.md" },
+    { "Outages" = "tests/outages.md" },
+    { "Certificates" = "tests/certificates.md" },
+    { "IPv6" = "tests/ipv6.md" },
+    { "Update" = "tests/update.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+# the fonts of the visitor's system, so nothing is loaded from Google
+font = false
+features = [
+  "content.code.copy",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.tabs",
+  "navigation.top",
+  "search.highlight",
+]
+icon.repo = "fontawesome/brands/github"
+
+# light or dark like the visitor's system, until one is chosen
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to the light theme"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "indigo"
+accent = "indigo"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to the dark theme"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "indigo"
+accent = "indigo"
+toggle.icon = "lucide/moon"
+toggle.name = "Use the theme of the system"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.superfences = {}
+pymdownx.highlight = {}
