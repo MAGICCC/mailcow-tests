@@ -51,7 +51,7 @@ that a mail server has to deal with. Your PC only starts a run and shows it. At 
 <text x="128" y="89" class="small">SSH</text>
 <text x="68" y="392" class="small" text-anchor="end">reports</text>
 <text x="166" y="392" class="small">new tests</text>
-<text x="608" y="392" class="small">mailcow and images</text>
+<text x="608" y="392" class="small">downloads</text>
 </svg>
 </div>
 
