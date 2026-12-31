@@ -11,8 +11,8 @@ import yaml
 
 from api_objects import dkim_key, kinds, server_settings, settings_of
 from conftest import add_domain, new_password, remove_domain
-from helpers import (Api, MailServer, WebLogin, in_quarantine, keep_private, keep_refused_mail, messages, new_mail, on_mailcow,
-                     known_holes, step, virus_mail, wait_for)
+from helpers import (Api, MailServer, WebLogin, in_quarantine, judge, keep_private, keep_refused_mail, messages, new_mail,
+                     on_mailcow, step, virus_mail, wait_for)
 from state import records, restore_settings, save_settings, state
 
 DOMAIN, OTHER, MINE = "api.test", "second.test", "mine.test"
@@ -656,16 +656,6 @@ def test_changing_what_belongs_to_others(api, lab, others, world, description, r
     if changes:
         keep_private(f"{role} has changed something that belongs to others:\n    " + "\n    ".join(c[:300] for c in changes))
     judge({f"{role} changes something that belongs to others"} if changes else set())
-
-
-def judge(holes):
-    """The reports are public, so a new hole is only written down on the client VM"""
-    new = holes - known_holes()
-    for hole in new:
-        keep_private(hole)
-    step("all of it was refused" if not holes else f"not refused: {len(holes)}, of these already known: {len(holes) - len(new)}")
-    how_many = len(new)
-    assert how_many == 0, "somebody can do too much. What, is only in ~/e2e-private.txt on the client VM"
 
 
 def test_without_key(api, lab, description):

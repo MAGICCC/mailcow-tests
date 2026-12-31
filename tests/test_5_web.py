@@ -425,3 +425,48 @@ def test_formatting_in_translations(translations):
     bad = [f"{language} {key}: {wrong(text)}" for language, texts in translations.items() for key, text in texts.items()
            if wrong(text) and (language == "en-gb" or wrong(text) != english.get(key))]
     none_of(bad)
+
+
+# --- the admin has lost the password ---
+
+@pytest.fixture
+def first_admin(lab):
+    """The admin from the installation. Afterwards the account is as before"""
+    where = "--where=\"username = 'admin'\""
+    sql = "docker compose exec -T mysql-mailcow sh -c "
+    on_mailcow(lab, sql + f"""'mariadb-dump -u$MYSQL_USER -p$MYSQL_PASSWORD --no-create-info --skip-triggers "$0" $MYSQL_DATABASE """
+                          f"""admin' {where} > /root/e2e-admin.sql""")
+    password = on_mailcow(lab, "sed -n 's/^Password: *//p' /root/mailcow-admin.txt | tr -d '\\r'")
+    yield Account("admin", password, "/admin", "/admin/dashboard", "/admin/system", [], [])
+    on_mailcow(lab, "{ for t in admin tfa; do echo \"DELETE FROM $t WHERE username = 'admin';\"; done; "
+                    "cat /root/e2e-admin.sql; } | " + sql + "'mariadb -u$MYSQL_USER -p$MYSQL_PASSWORD $MYSQL_DATABASE' && rm /root/e2e-admin.sql")
+
+
+@pytest.mark.parametrize("where", [
+    "in a terminal",
+    pytest.param("from another script", marks=pytest.mark.known_bug(
+        "mailcow-reset-admin.sh -y skips the question, so that other scripts can use it, but it still needs a terminal (docker exec "
+        "-it). Without one it changes nothing and prints a password that does not work", patch="reset-admin-without-terminal"))])
+def test_reset_admin_password(browser, accounts, lab, first_admin, where):
+    """An admin who has lost the password and the phone gets in again with mailcow-reset-admin.sh
+
+    The script makes a new password and turns off the second factor. The old password is worth nothing any more, and other
+    admins keep theirs."""
+    if browser.login(first_admin) != "/admin/dashboard":
+        pytest.fail("the password from the installation does not work")  # this is not the known bug
+    turn_on_totp(browser, first_admin)
+    browser.logout()
+    if browser.login(first_admin) != "/admin":
+        pytest.fail("the second factor is not on")
+    command = "helper-scripts/mailcow-reset-admin.sh -y"
+    # the input of the terminal has to stay open, or the end of it becomes part of the password in the database
+    said = on_mailcow(lab, f"{{ script -qec '{command}' /dev/null; kill $!; }} < <(sleep 60)" if where == "in a terminal"
+                      else f"{command} 2>&1")
+    new = re.search(r"Password: (\S+)", said)
+    step(f"{command}: {'prints a new password' if new else said[-200:]}")
+    assert new
+    browser.driver.delete_all_cookies()
+    assert browser.login(Account("admin", new[1], "/admin", "", "", [], [])) == "/admin/dashboard"
+    browser.logout()
+    assert browser.login(first_admin) == "/admin", "the old password still works"
+    assert browser.login(accounts["admin"]) == "/admin/dashboard", "another admin has lost the password"

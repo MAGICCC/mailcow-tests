@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 13:43:27 +0000
+Subject: [PATCH] [Web] Store the relayhost that a domain admin has chosen for
+ a domain
+
+Domain admins with the right "Change relayhost for a domain" can choose one
+when they edit a domain. The value was read and checked against that right,
+but it was missing in the UPDATE. The domain was reported as changed and kept
+its old relayhost.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/inc/functions.mailbox.inc.php | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/data/web/inc/functions.mailbox.inc.php b/data/web/inc/functions.mailbox.inc.php
+index c190c864..3145eea0 100644
+--- a/data/web/inc/functions.mailbox.inc.php
++++ b/data/web/inc/functions.mailbox.inc.php
+@@ -2528,11 +2528,13 @@ function mailbox($_action, $_type, $_data = null, $_extra = null) {
+ 
+               $stmt = $pdo->prepare("UPDATE `domain` SET
+               `description` = :description,
+-              `gal` = :gal
++              `gal` = :gal,
++              `relayhost` = :relayhost
+                 WHERE `domain` = :domain");
+               $stmt->execute(array(
+                 ':description' => $description,
+                 ':gal' => $gal,
++                ':relayhost' => $relayhost,
+                 ':domain' => $domain
+               ));
+               // save tags

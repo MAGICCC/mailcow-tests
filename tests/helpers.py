@@ -60,6 +60,16 @@ def known_holes():
     return set(path.read_text().split("\n")) if path.exists() else set()
 
 
+def judge(holes):
+    """The reports are public, so a new hole is only written down on the client VM"""
+    new = holes - known_holes()
+    for hole in new:
+        keep_private(hole)
+    step("all of it was refused" if not holes else f"not refused: {len(holes)}, of these already known: {len(holes) - len(new)}")
+    how_many = len(new)
+    assert how_many == 0, "somebody can do too much. What, is only in ~/e2e-private.txt on the client VM"
+
+
 def tls():
     """Client TLS settings: any certificate is accepted, but nothing older than TLS 1.2"""
     ctx = ssl.create_default_context()

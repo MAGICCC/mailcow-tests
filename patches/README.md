@@ -24,9 +24,11 @@ of mailcow**: they have only been tried on the test server.
 | [api-app-password](api-app-password.patch) | A single app password cannot be read through the API | 2026-12a to 2026-12c, `staging` |
 | [unknown-container](unknown-container.patch) | The status page waits for a minute if a container does not exist any more, for example after an update | 2026-12a to 2026-12c, `staging` |
 | [deleted-domain-leftovers](deleted-domain-leftovers.patch) | A deleted domain leaves its footer, the recipient for copies of quota warnings and the permission of others to send as this domain, a deleted mailbox its setting for tagged mail. A new one with the same name gets them again | 2026-12a to 2026-12c, `staging` |
+| [relay-host-of-a-domain](relay-host-of-a-domain.patch) | A domain admin who may choose the relay host of a domain can choose one, but it is not stored | 2026-12a to 2026-12c, `staging` |
+| [reset-admin-without-terminal](reset-admin-without-terminal.patch) | `mailcow-reset-admin.sh -y` prints a password that does not work if another script calls it without a terminal | 2026-12a to 2026-12c, `staging` |
 
 They do not depend on each other and can be applied in any order. As of 31 December 2026 they fit every version in the table.
-With them, except `deleted-domain-leftovers`, which is newer, `staging` of 23 December [passed every test and 25 of the 28 known
+With them, except the last three, which are newer, `staging` of 23 December [passed every test and 25 of the 28 known
 bugs were gone](../reports/2026-12-23-230412-staging.md).
 
 Three known bugs have no patch:

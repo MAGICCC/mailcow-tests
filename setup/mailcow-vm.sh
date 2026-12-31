@@ -120,7 +120,9 @@ bash "$HERE/wait-ready.sh"
 
 if [ ! -f /root/mailcow-admin.txt ]; then
   step "replace the default admin password (saved in /root/mailcow-admin.txt)"
-  (umask 077; script -qec 'helper-scripts/mailcow-reset-admin.sh -y' /dev/null 2>&1 | grep -E '^(Username|Password)' > /root/mailcow-admin.txt)
+  # it needs a terminal. The input has to stay open, or the end of it becomes part of the password in the database
+  (umask 077; { script -qec 'helper-scripts/mailcow-reset-admin.sh -y' /dev/null 2>&1; kill $!; } < <(sleep 60) |
+    tr -d '\r' | grep -E '^(Username|Password)' > /root/mailcow-admin.txt)
 fi
 echo "${BRANCH:-$(cat /root/e2e-branch 2>/dev/null || echo master)}" > /root/e2e-branch
 step "done: $(cat /root/e2e-branch) at $(git log -1 --format='%h, %cs')"
