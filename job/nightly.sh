@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests staging and master if they have changed, and uploads the reports. Runs on the client VM every night,
-# see schedule.sh. Every branch gets a full run, starting with a deleted and newly installed mailcow.
+# see schedule.sh. Every branch gets a full run on a deleted and newly installed mailcow.
 # usage: nightly.sh [--force] [branch...]      (default: staging master; --force also tests what has not changed)
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
@@ -8,7 +8,7 @@ MAILCOW_REPO=https://github.com/mailcow/mailcow-dockerized
 log() { echo "$(date -u '+%F %T') $*"; }
 
 main() {
-  local force=no branch commit missing base id failed=0
+  local force=no branch commit missing id failed=0
   if [ "${1:-}" = --force ]; then force=yes; shift; fi
   [ $# -gt 0 ] || set -- staging master
   update_suite
@@ -24,12 +24,11 @@ main() {
       log "$branch: ${commit:0:8} cannot be installed yet, mailcow has not published $missing. Trying again next night"
       continue
     fi
-    base=master; [ "$branch" = staging ] || base=$(release_before "$commit")
     id=$(date -u +%Y-%m-%d-%H%M%S)-${branch//\//-}
     wait_for_other_run
-    log "$branch: testing ${commit:0:8}, update from $base"
+    log "$branch: testing ${commit:0:8}"
     wait_for_mailcow && copy_to_mailcow || { log "$branch: the mailcow VM does not answer"; failed=1; continue; }
-    if ! sudo systemd-run -q --wait --unit=e2e-job --collect --uid="$(id -un)" -E HOME="$HOME" -E E2E_BASE="$base" \
+    if ! sudo systemd-run -q --wait --unit=e2e-job --collect --uid="$(id -un)" -E HOME="$HOME" \
         bash "$PWD/job/job.sh" "$id" fresh "$branch" yes no; then
       log "$branch: the run was stopped"
     fi
@@ -84,19 +83,6 @@ wait_for_other_run() {
     systemctl is-active -q e2e-job || return 0
     sleep 60
   done
-}
-
-# The newest release that is not this commit
-release_before() {
-  git ls-remote --tags "$MAILCOW_REPO" | python3 -c '
-import re, sys
-tags = {}
-for line in sys.stdin:
-    commit, name = line.split()
-    found = re.fullmatch(r"refs/tags/(20\d\d-\d\d[a-z]?)(\^\{\})?", name)
-    if found and (found[2] or found[1] not in tags):  # ^{} is the commit of a tag with a message
-        tags[found[1]] = commit
-print(max(name for name, commit in tags.items() if commit != sys.argv[1]))' "$1"
 }
 
 on_mailcow() {

@@ -44,7 +44,7 @@ case ${1:-} in
     ;;
   restore)
     if grep -qx 'DOCKER_COMPOSE_VERSION=' mailcow.conf; then
-      echo "set the empty DOCKER_COMPOSE_VERSION, as update.sh does (known bug, the restore script stops without it)"
+      echo "set the empty DOCKER_COMPOSE_VERSION, as update.sh does (before 2026-12c the restore script stops without it)"
       sed -i 's/^DOCKER_COMPOSE_VERSION=$/DOCKER_COMPOSE_VERSION=native/' mailcow.conf
     fi
     python3 "$HERE/restore.py" "$BACKUP"

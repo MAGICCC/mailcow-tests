@@ -79,7 +79,7 @@ def server_log(path, test):
                     r"reject|error|warning|fail|denied|status=|rspamd_task_write_log|ban", match[3], re.I) \
                     and not re.search(r"RCPT RESOLVER|NOTIFY: pushover|User auth for user", match[3]):
                 found.append(f"{match[2][11:]} {match[1]}: {match[3][:300]}")
-    return sorted(found)[-25:]
+    return sorted(set(found))[-25:]  # some lines are saved twice
 
 
 def version_of(text):
@@ -87,9 +87,9 @@ def version_of(text):
     return {"branch": branch, "commit": commit, "date": date, "tag": tag}
 
 
-def write_report(out, started, slow, version, base):
+def write_report(out, started, slow, version, base, updated=""):
     tests = [json.loads(line) for line in (out / "tests.jsonl").open()]
-    clean, version, base = Redactor(), version_of(version), version_of(base)
+    clean, version, base, updated = Redactor(), version_of(version), version_of(base), version_of(updated)
     counts, groups = count(tests), {}
     patched = os.environ.get("E2E_PATCHED") == "yes"
     for t in tests:
@@ -111,7 +111,8 @@ def write_report(out, started, slow, version, base):
           "| | |", "|---|---|",
           f"| **Tested version** | {version['branch']}, {commit(version)} |"]
     if base["commit"] and base["commit"] != version["commit"]:
-        md.append(f"| **Updated from** | {base['tag'] or base['branch']}, {commit(base)} |")
+        newer = f", to {commit(updated)}, because the branch had changed" if updated["commit"] not in ("", version["commit"]) else ""
+        md.append(f"| **Update tested** | from {base['tag'] or base['branch']}, {commit(base)}{newer} |")
     if patched:
         md.append("| **Changed** | with the fixes from [patches](../patches/README.md) |")
     md += [f"| **Run** | {meta['date']} UTC, took {duration(took)}"

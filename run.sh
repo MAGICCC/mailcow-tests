@@ -3,8 +3,9 @@
 #
 #   ./run.sh                          all quick tests against what is installed
 #   ./run.sh --reset                  first put mailcow back to the clean snapshot
-#   ./run.sh --branch staging         clean snapshot, then switch mailcow to a branch, tag or pull/<number>/head
-#   ./run.sh --slow [--branch ...]    also backup, restore, reboot and update from the release to the branch
+#   ./run.sh --branch staging         first delete mailcow and install a branch, tag or pull/<number>/head from scratch
+#   ./run.sh --slow [--branch ...]    the same, and also backup, restore, reboot, outages and the update from the release
+#                                     before (default: staging)
 #   ./run.sh --patched                first apply the fixes from patches/, known bugs should then be reported as fixed
 #   ./run.sh -v                       show every step of every test
 #   ./run.sh --publish                upload the report to GitHub afterwards, see publish.sh
@@ -12,12 +13,12 @@
 #   ./run.sh -k quota                 other arguments go to pytest
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-prepare=no branch='' slow=no patched=no verbose=no publish=no attach=no
+reset=no prepare=no branch='' slow=no patched=no verbose=no publish=no attach=no
 while [ $# -gt 0 ]; do
   case $1 in
-    --reset) prepare=yes ;;
-    --branch) prepare=yes; branch=${2:?--branch needs a name}; shift ;;
-    --slow) prepare=yes; slow=yes ;;
+    --reset) reset=yes ;;
+    --branch) prepare=fresh; branch=${2:?--branch needs a name}; shift ;;
+    --slow) prepare=fresh; slow=yes ;;
     --patched) patched=yes ;;
     -v|--verbose) verbose=yes ;;
     --publish) publish=yes ;;
@@ -27,6 +28,8 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+[ $slow = no ] || branch=${branch:-staging}
+[ $reset = no ] || [ $prepare = fresh ] || prepare=yes
 # goes into a command line on the VM
 [[ $branch =~ ^[A-Za-z0-9._/-]*$ && $branch != -* ]] || { echo "unusable branch name: $branch" >&2; exit 2; }
 
@@ -39,10 +42,9 @@ else
     echo "A run is still going. Show it with ./run.sh --attach" >&2; exit 1
   fi
   label=$branch
-  [ -n "$label" ] || [ $slow = no ] || label=staging
   [ -n "$label" ] || [ $prepare = yes ] || label=$(on_mailcow 'sudo cat /root/e2e-branch')
   id=$(date -u +%Y-%m-%d-%H%M%S)-$(tr / - <<<"${label:-release}")
-  if [ $prepare = yes ]; then
+  if [ $reset = yes ]; then
     echo "Reset to snapshot '$SNAPSHOT'"
     lab rollback "$MAILCOW_VMID" "$SNAPSHOT"
     lab start "$MAILCOW_VMID"

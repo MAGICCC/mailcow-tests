@@ -36,7 +36,7 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 | **The API** | Everything can be added, read, changed and deleted, and every setting is stored. A deleted domain leaves nothing behind. All 110 read routes answer what mailcow's documentation promises. Wrong requests get an error. An admin, a domain admin, a user, a read-only key and nobody at all try every route: who may do what |
 | **Backup and restore** (slow) | Fill mailcow, back up, delete everything, restore, compare every mail, password, key, filter and calendar entry |
 | **Reboot** (slow) | Mail accepted right before the reboot arrives, the queue survives |
-| **Update** (slow) | mailcow's own `update.sh` from the release to the branch: the same comparison again, and passwords, settings and changed files of the admin are kept |
+| **Update** (slow) | At the end the release before is installed and updated with mailcow's own `update.sh`: the same comparison again, and passwords, settings and changed files of the admin are kept |
 | **Self-healing** (slow) | Every container is crashed once, comes back by itself and has to do its job again: ClamAV finds a virus, the ban service bans, the scheduler runs a job. A frozen Dovecot is restarted by the watchdog |
 | **Outages** (slow) | Ten services are stopped one after the other, no DNS server answers, the disk is full, the power fails while mail comes in, PHP gets another address. No mail that was accepted may get lost, and none may be refused for good |
 | **Certificates** (slow) | From an own certificate authority: the first one, more names, renewal before the old one ends, the authority is down, a certificate per domain. Every service has to show the new one |
@@ -47,10 +47,10 @@ real mailcow and check what arrives, on a release, a branch or a pull request.
 
 ```bash
 ./run.sh                              # all quick tests against what is installed
-./run.sh --reset                      # first go back to the clean snapshot
-./run.sh --branch staging             # clean snapshot, then switch mailcow to a branch or tag
+./run.sh --branch staging             # first delete mailcow and install a branch or tag from scratch
 ./run.sh --branch pull/1234/head      # the same for a pull request
-./run.sh --slow --branch staging      # also backup, restore, reboot and update
+./run.sh --slow --branch staging      # also backup, restore, reboot, outages and update
+./run.sh --reset                      # first put the whole VM back to the snapshot of the setup
 ./run.sh --patched --branch staging   # with the fixes from patches/, known bugs should then be gone
 ./run.sh -v                           # show every step
 ./run.sh -k quota                     # only tests with "quota" in the name
@@ -87,8 +87,9 @@ The client VM then tests `staging` and `master` on its own and uploads the repor
 - **Unchanged branches are skipped:** if there already is a report of a full run for the newest commit.
 - **Versions that cannot be installed yet wait:** mailcow often publishes a new container image some hours after the change
   that needs it. The branch is then tried again the next night, `./schedule.sh --status` says what is missing.
-- **Every run starts from scratch:** mailcow is deleted with all its data, the server restarts, and mailcow is installed
-  again. `staging` is tested as an update from the current release, `master` as an update from the release before.
+- **Every run starts from scratch:** mailcow is deleted with all its data, the server restarts, and the version to test is
+  installed. Only the update test at the end begins with an older one: `staging` is updated from the current release,
+  `master` from the release before.
 - **Upload:** the VM has its own key. `./schedule.sh` shows it, add it as a deploy key with write access to your
   repository. Until then the reports wait on the VM. `REPO=you/your-fork ./schedule.sh` uses another repository.
 - **Verified commits:** the VM signs its commits. `./schedule.sh` also shows the signing key. Add it to your GitHub account
@@ -116,7 +117,7 @@ the client 2 GB and 16 GB.
 
 ## Good to know
 
-- **Only for a test server.** The quick tests delete and create domains that end in `.test`. The slow tests delete all data.
+- **Only for a test server.** The quick tests delete and create domains that end in `.test`. `--slow` and `--branch` delete mailcow with all its data.
 - **How the VMs talk:** through a tunnel with addresses that do not exist on the internet, so mailcow sees an outside
   sender. The client answers DNS for the test domains. Nothing leaves your network except downloads and blocklist lookups.
 - **Differences from a normal mailcow:** `unbound.conf` sends the test domains to the client and skips the Spamhaus lookup
