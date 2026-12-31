@@ -139,15 +139,19 @@ def test_old_notes_about_logins(lab, new_mailbox):
               (ex, "192.0.2.4", 40)]
     quiet_one = new_mailbox(f"rare-{secrets.token_hex(3)}")
     logins += [(quiet_one.address, "192.0.2.5", 100), (quiet_one.address, "192.0.2.6", 200)]
-    sql(lab, "INSERT INTO sasl_log (service, username, real_rip, datetime) VALUES " + ", ".join(
-        f"('imap', '{user}', '{ip}', NOW() - INTERVAL {days} DAY)" for user, ip, days in logins))
+    sql(lab, "INSERT INTO sasl_log (service, app_password, username, real_rip, datetime) VALUES " + ", ".join(
+        f"('imap', 0, '{user}', '{ip}', NOW() - INTERVAL {days} DAY)" for user, ip, days in logins))
+
+    ours = f"FROM sasl_log WHERE username IN ('{box.address}', '{quiet_one.address}', '{ex}')"
 
     def noted():
-        return set(sql(lab, "SELECT real_rip FROM sasl_log WHERE real_rip LIKE '192.0.2.%' AND username IN "
-                            f"('{box.address}', '{quiet_one.address}', '{ex}')").split())
-    assert len(noted()) == len(logins)
-    start_event(lab, "clean_sasl_log")
-    wait_for("old notes are gone", lambda: len(noted()) < len(logins), 15)
-    left = [f"{user} {days} days ago" for user, ip, days in logins if ip in noted()]
-    step(f"left: {', '.join(left)}")
-    assert noted() == {"192.0.2.1", "192.0.2.5"}
+        return set(sql(lab, f"SELECT real_rip {ours}").split())
+    try:
+        assert len(noted()) == len(logins)
+        start_event(lab, "clean_sasl_log")
+        wait_for("old notes are gone", lambda: len(noted()) < len(logins), 15)
+        left = [f"{user} {days} days ago" for user, ip, days in logins if ip in noted()]
+        step(f"left: {', '.join(left)}")
+        assert noted() == {"192.0.2.1", "192.0.2.5"}
+    finally:
+        sql(lab, f"DELETE {ours}")

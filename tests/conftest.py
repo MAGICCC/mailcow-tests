@@ -63,7 +63,7 @@ def add_domain(api, name, **options):
 
 @pytest.fixture(scope="session")
 def domain(api):
-    add_domain(api, DOMAIN)
+    add_domain(api, DOMAIN, mailboxes=200, aliases=200, quota=50000)  # shared by many tests
     yield DOMAIN
     remove_domain(api, DOMAIN)
 
