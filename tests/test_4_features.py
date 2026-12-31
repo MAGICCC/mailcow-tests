@@ -281,8 +281,6 @@ def test_umlaut_domain(api, peer, anna):
     assert dkim_valid(peer.wait(msg).raw, record=api.get(f"get/dkim/{UMLAUT_ASCII}")["dkim_txt"])
 
 
-@pytest.mark.known_bug("The web interface and the calendar refuse an umlaut in the address and only know its ASCII form "
-                       "(anna@xn--mller-kva.test). Fixed in staging since 23 December 2026, see mailcow's #7840")
 def test_umlaut_login(lab, anna):
     """Users can log in to the web interface and the calendar with the umlaut in their address"""
     wait_for_webmail(lab, anna)

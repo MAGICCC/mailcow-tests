@@ -1,6 +1,4 @@
 """After the wipe, before the restore."""
-import pytest
-
 from helpers import on_mailcow, step
 from keep import DOMAIN
 
@@ -14,9 +12,6 @@ def test_everything_is_gone(api):
     assert DOMAIN not in domains and not domains
 
 
-@pytest.mark.known_bug("generate_config.sh leaves DOCKER_COMPOSE_VERSION in mailcow.conf empty. Until update.sh has run "
-                       "once, backup_and_restore.sh refuses to restore: \"Can not read DOCKER_COMPOSE_VERSION\"",
-                       patch="restore-after-installation")
 def test_fresh_installation_can_restore(lab):
     """A freshly installed mailcow can restore a backup
 

@@ -334,8 +334,7 @@ def test_empty_lists(browser, api, extra_domain):
 
 
 @pytest.mark.known_bug("the help about direct access to a mailbox ends in the middle of a sentence, at the first quotation "
-                       "mark (templates/user/tab-user-auth.twig does not escape it). A few Turkish texts have backslashes "
-                       "before their quotation marks",
+                       "mark (templates/user/tab-user-auth.twig does not escape it)",
                        patch="quotation-marks")
 def test_texts_with_quotation_marks(visits):
     """Texts with quotation marks are shown completely"""
@@ -398,10 +397,6 @@ foreach (explode(' ', $argv[1]) as $language) {
 """
 
 
-@pytest.mark.known_bug("a few translations have more or misspelled placeholders. When mailcow wants to show such a message, "
-                       "all pages stay blank until the language is changed or the session ends. In Romanian that happens "
-                       "after every new alias domain",
-                       patch="message-placeholders")
 def test_messages_can_be_filled_in(lab, translations):
     """Every translated message accepts the values that mailcow puts into it
 
@@ -414,9 +409,6 @@ def test_messages_can_be_filled_in(lab, translations):
     none_of(bad.splitlines())
 
 
-@pytest.mark.known_bug("tags like <b> are misspelled or not closed in a few translations, parts of the page are then "
-                       "bold or lack their formatting",
-                       patch="html-tags-in-translations")
 def test_formatting_in_translations(translations):
     """Every translation closes the HTML tags it opens"""
     def wrong(text):

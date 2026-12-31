@@ -5,32 +5,29 @@ of mailcow**: they have only been tried on the test server.
 
 | Patch | What it fixes | Fits |
 |---|---|---|
-| [message-placeholders](message-placeholders.patch) | All pages stay blank after certain messages in Romanian, Spanish, Hungarian, Korean and Slovenian. Already fixed in `staging`, the next release will have it | 2026-12a, 2026-12b |
-| [mailboxes-of-unknown-domain](mailboxes-of-unknown-domain.patch) | The API returns the mailboxes of all domains if a domain does not exist | `staging`, 2026-12a |
-| [restore-after-installation](restore-after-installation.patch) | A new mailcow cannot restore a backup before its first update. For servers that are already installed, `update.sh` does the same | `staging`, 2026-12a |
-| [right-to-left](right-to-left.patch) | Arabic is shown from left to right | `staging`, 2026-12a |
-| [remember-language](remember-language.patch) | The chosen language is forgotten after the session | `staging`, 2026-12a |
-| [empty-lists](empty-lists.patch) | Script error on the mail page while lists are empty | `staging`, 2026-12a |
-| [quotation-marks](quotation-marks.patch) | Help texts end at the first quotation mark, backslashes in Turkish and Vietnamese | `staging` |
-| [html-tags-in-translations](html-tags-in-translations.patch) | Misspelled or unclosed tags in 24 translations. Already fixed in `staging`, the next release will have it | 2026-12b |
-| [mailbox-buttons-too-wide](mailbox-buttons-too-wide.patch) | Buttons above the mailboxes are pushed out of the page in Lithuanian | `staging`, 2026-12a |
-| [rename-mailbox](rename-mailbox.patch) | After a mailbox got a new name, webmail and calendar can fail, and aliases with several recipients, spam settings, temporary addresses, quarantine and the sending limit keep the old one | `staging`, 2026-12a |
-| [default-quota](default-quota.patch) | The dialog for a new mailbox suggests an unlimited one instead of the default of the domain | `staging`, 2026-12a |
-| [mail-while-dovecot-restarts](mail-while-dovecot-restarts.patch) | Mail that comes in while Dovecot is stopped or restarts is sent back to the sender instead of waiting | `staging`, 2026-12a |
-| [mailbox-changes-at-once](mailbox-changes-at-once.patch) | For up to five minutes a full mailbox stays full after it got more space, and a disabled mailbox, an old password or a deleted app password still works for mail programs. The same for somebody who left the company, according to LDAP or Keycloak | `staging`, 2026-12a |
-| [warning-when-full](warning-when-full.patch) | If one mail takes a mailbox over its limit, the user gets no warning. Needs a new Dovecot image, see below | `staging`, 2026-12a |
-| [php-address](php-address.patch) | If PHP gets another address in Docker's network, the web interface, the API and new logins fail until nginx is restarted | `staging`, 2026-12a |
-| [relay-hosts](relay-hosts.patch) | A colon in the password of a relay host or transport is stored as `\:`, so the login fails. The message after adding one has no name in it | `staging`, 2026-12a |
-| [dkim-import](dkim-import.patch) | A valid DKIM key is refused now and then | `staging`, 2026-12a |
-| [api-error-messages](api-error-messages.patch) | Many wrong API requests get an empty answer with HTTP 200, and the error shows up in the next answer | `staging`, 2026-12a |
-| [api-empty-requests](api-empty-requests.patch) | An empty API request creates a temporary address without domain, or an OAuth2 app without address | `staging`, 2026-12a |
-| [api-app-password](api-app-password.patch) | A single app password cannot be read through the API | `staging`, 2026-12a |
-| [unknown-container](unknown-container.patch) | The status page waits for a minute if a container does not exist any more, for example after an update | `staging`, 2026-12a |
-| [deleted-domain-leftovers](deleted-domain-leftovers.patch) | A deleted domain leaves its footer, the recipient for copies of quota warnings and the permission of others to send as this domain, a deleted mailbox its setting for tagged mail. A new one with the same name gets them again | `staging`, 2026-12a |
+| [mailboxes-of-unknown-domain](mailboxes-of-unknown-domain.patch) | The API returns the mailboxes of all domains if a domain does not exist | 2026-12a to 2026-12c, `staging` |
+| [right-to-left](right-to-left.patch) | Arabic is shown from left to right | 2026-12a to 2026-12c, `staging` |
+| [remember-language](remember-language.patch) | The chosen language is forgotten after the session | 2026-12a to 2026-12c, `staging` |
+| [empty-lists](empty-lists.patch) | Script error on the mail page while lists are empty | 2026-12a to 2026-12c, `staging` |
+| [quotation-marks](quotation-marks.patch) | Help texts end at the first quotation mark, backslashes in a Vietnamese text | 2026-12a to 2026-12c, `staging` |
+| [mailbox-buttons-too-wide](mailbox-buttons-too-wide.patch) | Buttons above the mailboxes are pushed out of the page in Lithuanian | 2026-12a to 2026-12c, `staging` |
+| [rename-mailbox](rename-mailbox.patch) | After a mailbox got a new name, webmail and calendar can fail, and aliases with several recipients, spam settings, temporary addresses, quarantine and the sending limit keep the old one | 2026-12a to 2026-12c, `staging` |
+| [default-quota](default-quota.patch) | The dialog for a new mailbox suggests an unlimited one instead of the default of the domain | 2026-12a to 2026-12c, `staging` |
+| [mail-while-dovecot-restarts](mail-while-dovecot-restarts.patch) | Mail that comes in while Dovecot is stopped or restarts is sent back to the sender instead of waiting | 2026-12a to 2026-12c, `staging` |
+| [mailbox-changes-at-once](mailbox-changes-at-once.patch) | For up to five minutes a full mailbox stays full after it got more space, and a disabled mailbox, an old password or a deleted app password still works for mail programs. The same for somebody who left the company, according to LDAP or Keycloak | 2026-12a to 2026-12c, `staging` |
+| [warning-when-full](warning-when-full.patch) | If one mail takes a mailbox over its limit, the user gets no warning. Needs a new Dovecot image, see below | 2026-12a to 2026-12c, `staging` |
+| [php-address](php-address.patch) | If PHP gets another address in Docker's network, the web interface, the API and new logins fail until nginx is restarted | 2026-12a to 2026-12c, `staging` |
+| [relay-hosts](relay-hosts.patch) | A colon in the password of a relay host or transport is stored as `\:`, so the login fails. The message after adding one has no name in it | 2026-12a to 2026-12c, `staging` |
+| [dkim-import](dkim-import.patch) | A valid DKIM key is refused now and then | 2026-12a to 2026-12c, `staging` |
+| [api-error-messages](api-error-messages.patch) | Many wrong API requests get an empty answer with HTTP 200, and the error shows up in the next answer | 2026-12a to 2026-12c, `staging` |
+| [api-empty-requests](api-empty-requests.patch) | An empty API request creates a temporary address without domain, or an OAuth2 app without address | 2026-12a to 2026-12c, `staging` |
+| [api-app-password](api-app-password.patch) | A single app password cannot be read through the API | 2026-12a to 2026-12c, `staging` |
+| [unknown-container](unknown-container.patch) | The status page waits for a minute if a container does not exist any more, for example after an update | 2026-12a to 2026-12c, `staging` |
+| [deleted-domain-leftovers](deleted-domain-leftovers.patch) | A deleted domain leaves its footer, the recipient for copies of quota warnings and the permission of others to send as this domain, a deleted mailbox its setting for tagged mail. A new one with the same name gets them again | 2026-12a to 2026-12c, `staging` |
 
-They do not depend on each other and can be applied in any order. As of 25 December 2026. With all of them except
-`deleted-domain-leftovers`, which is newer, `staging` [passes every test and 25 of the 28 known bugs are
-gone](../reports/2026-12-23-230412-staging.md).
+They do not depend on each other and can be applied in any order. As of 31 December 2026 they fit every version in the table.
+With them, except `deleted-domain-leftovers`, which is newer, `staging` of 23 December [passed every test and 25 of the 28 known
+bugs were gone](../reports/2026-12-23-230412-staging.md).
 
 Three known bugs have no patch:
 
@@ -39,6 +36,17 @@ Three known bugs have no patch:
   later". Dovecot does not tell Postfix the difference, so this needs a bigger change.
 - In a shared folder the limit of the person who writes counts, not that of its owner. Dovecot does not look up the owner's
   limit.
+
+## Fixed in mailcow
+
+These patches are gone, because a release has the fix. The tests are still there and would notice if a bug came back.
+
+| Bug | Fixed in |
+|---|---|
+| All pages stayed blank after certain messages in Romanian, Spanish, Hungarian, Korean and Slovenian | 2026-12c |
+| Misspelled or unclosed tags in 24 translations | 2026-12c |
+| A new mailcow could not restore a backup before its first update. Servers installed with an older version get the setting from `update.sh` | 2026-12c |
+| The web interface and the calendar refused an umlaut in the address (never had a patch, [#7840](https://github.com/mailcow/mailcow-dockerized/pull/7840)) | 2026-12b |
 
 ## Try them
 
