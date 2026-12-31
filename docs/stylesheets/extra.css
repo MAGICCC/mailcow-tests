@@ -5,16 +5,17 @@
 .md-typeset ol.steps span:first-child { flex: 0 0 4.6em; text-align: right; color: var(--md-default-fg-color--light); }
 .md-typeset ol.steps span:last-child { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* the picture on the setup page */
-.setup { overflow-x: auto; }
+/* the picture on the setup page, with its own colours for the light and the dark theme */
+.setup { --box: #eef1f7; --edge: #4a5468; --words: #14181f; --arrow: #38414f; --tunnel: #dbe4ff; --tunnel-edge: #3554d1; overflow-x: auto; }
+[data-md-color-scheme="slate"] .setup { --box: #262d3a; --edge: #a9b4c8; --words: #ffffff; --arrow: #dde3ee; --tunnel: #26397f; --tunnel-edge: #a3b6ff; }
 .setup svg { display: block; min-width: 34rem; width: 100%; max-width: 40rem; height: auto; margin: 0 auto; }
-.setup text { fill: var(--md-default-fg-color); font: 15px var(--md-text-font-family, sans-serif); }
-.setup .small { font-size: 13px; }
+.setup text { fill: var(--words); font: 15px var(--md-text-font-family, sans-serif); }
+.setup .small { font-size: 13.5px; }
 .setup .bold { font-weight: 700; }
-.setup rect { fill: var(--md-default-bg-color); stroke: var(--md-default-fg-color--light); stroke-width: 1.5; }
-.setup .tunnel { fill: var(--md-accent-fg-color--transparent); stroke: var(--md-accent-fg-color); stroke-dasharray: 5 4; }
-.setup .line { fill: none; stroke: var(--md-default-fg-color--light); stroke-width: 2; }
-.setup marker path { fill: var(--md-default-fg-color--light); }
+.setup rect { fill: var(--box); stroke: var(--edge); stroke-width: 1.5; }
+.setup .tunnel { fill: var(--tunnel); stroke: var(--tunnel-edge); stroke-dasharray: 5 4; }
+.setup .line { fill: none; stroke: var(--arrow); stroke-width: 2.25; }
+.setup marker path { fill: var(--arrow); stroke: none; }
 
 /* addresses in tables stay in one piece, the table scrolls on a phone */
 .md-typeset td code { white-space: nowrap; }

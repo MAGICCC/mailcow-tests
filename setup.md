@@ -14,10 +14,10 @@ Two virtual machines do all the work. One has mailcow on it. The other one, the 
 that a mail server has to deal with. Your PC only starts a run and shows it. At night it is not needed.
 
 <div class="setup">
-<svg viewBox="-2 -2 716 488" role="img" aria-label="Your PC starts a run on the client. The client sends mail and clicks to mailcow through a tunnel, and uses the API and SSH directly. It gets new tests from GitHub and uploads reports. mailcow downloads its images from the internet.">
+<svg fill="none" stroke="currentColor" viewBox="-2 -2 716 488" role="img" aria-label="Your PC starts a run on the client. The client sends mail and clicks to mailcow through a tunnel, and uses the API and SSH directly. It gets new tests from GitHub and uploads reports. mailcow downloads its images from the internet.">
 <defs><marker id="tip" orient="auto-start-reverse" markerWidth="5" markerHeight="5" refX="4" refY="2.5"><path d="M0 0L5 2.5L0 5Z"/></marker></defs>
 <rect x="246" y="112" width="220" height="138" rx="8" class="tunnel"/>
-<text x="258" y="132" class="small bold">Tunnel</text>
+<text fill="currentColor" stroke="none" x="258" y="132" class="small bold">Tunnel</text>
 <path class="line" d="M116 56V110" marker-end="url(#tip)"/>
 <path class="line" d="M232 174H478" marker-end="url(#tip)"/>
 <path class="line" d="M480 230H234" marker-end="url(#tip)"/>
@@ -26,32 +26,32 @@ that a mail server has to deal with. Your PC only starts a run and shows it. At 
 <path class="line" d="M154 428V350" marker-end="url(#tip)"/>
 <path class="line" d="M596 428V350" marker-end="url(#tip)"/>
 <rect x="0" y="0" width="232" height="56" rx="8"/>
-<text x="116" y="33" text-anchor="middle"><tspan class="bold">Your PC</tspan>, only to start runs</text>
+<text fill="currentColor" stroke="none" x="116" y="33" text-anchor="middle"><tspan class="bold">Your PC</tspan>, only to start runs</text>
 <rect x="0" y="112" width="232" height="236" rx="8"/>
-<text x="18" y="144" class="bold">The client</text>
-<text x="18" y="172">Runs the tests</text>
-<text x="18" y="198">Outside mail server</text>
-<text x="18" y="224">DNS for .test</text>
-<text x="18" y="250">Browser and mail apps</text>
-<text x="18" y="276">Company directory</text>
-<text x="18" y="302">Certificate authority</text>
+<text fill="currentColor" stroke="none" x="18" y="144" class="bold">The client</text>
+<text fill="currentColor" stroke="none" x="18" y="172">Runs the tests</text>
+<text fill="currentColor" stroke="none" x="18" y="198">Outside mail server</text>
+<text fill="currentColor" stroke="none" x="18" y="224">DNS for .test</text>
+<text fill="currentColor" stroke="none" x="18" y="250">Browser and mail apps</text>
+<text fill="currentColor" stroke="none" x="18" y="276">Company directory</text>
+<text fill="currentColor" stroke="none" x="18" y="302">Certificate authority</text>
 <rect x="480" y="112" width="232" height="236" rx="8"/>
-<text x="498" y="144" class="bold">mailcow</text>
-<text x="498" y="172">The version to test,</text>
-<text x="498" y="194">in Docker containers</text>
-<text x="498" y="232">Deleted and installed</text>
-<text x="498" y="254">again in every full run</text>
+<text fill="currentColor" stroke="none" x="498" y="144" class="bold">mailcow</text>
+<text fill="currentColor" stroke="none" x="498" y="172">The version to test,</text>
+<text fill="currentColor" stroke="none" x="498" y="194">in Docker containers</text>
+<text fill="currentColor" stroke="none" x="498" y="232">Deleted and installed</text>
+<text fill="currentColor" stroke="none" x="498" y="254">again in every full run</text>
 <rect x="0" y="428" width="232" height="56" rx="8"/>
-<text x="116" y="461" text-anchor="middle"><tspan class="bold">GitHub</tspan>, this project</text>
+<text fill="currentColor" stroke="none" x="116" y="461" text-anchor="middle"><tspan class="bold">GitHub</tspan>, this project</text>
 <rect x="480" y="428" width="232" height="56" rx="8"/>
-<text x="596" y="461" text-anchor="middle"><tspan class="bold">Internet</tspan></text>
-<text x="356" y="162" class="small" text-anchor="middle">mail and clicks</text>
-<text x="356" y="218" class="small" text-anchor="middle">mail and DNS questions</text>
-<text x="356" y="292" class="small" text-anchor="middle">API and SSH, direct</text>
-<text x="128" y="89" class="small">SSH</text>
-<text x="68" y="392" class="small" text-anchor="end">reports</text>
-<text x="166" y="392" class="small">new tests</text>
-<text x="608" y="392" class="small">downloads</text>
+<text fill="currentColor" stroke="none" x="596" y="461" text-anchor="middle"><tspan class="bold">Internet</tspan></text>
+<text fill="currentColor" stroke="none" x="356" y="162" class="small" text-anchor="middle">mail and clicks</text>
+<text fill="currentColor" stroke="none" x="356" y="218" class="small" text-anchor="middle">mail and DNS questions</text>
+<text fill="currentColor" stroke="none" x="356" y="292" class="small" text-anchor="middle">API and SSH, direct</text>
+<text fill="currentColor" stroke="none" x="128" y="89" class="small">SSH</text>
+<text fill="currentColor" stroke="none" x="68" y="392" class="small" text-anchor="end">reports</text>
+<text fill="currentColor" stroke="none" x="166" y="392" class="small">new tests</text>
+<text fill="currentColor" stroke="none" x="608" y="392" class="small">downloads</text>
 </svg>
 </div>
 
