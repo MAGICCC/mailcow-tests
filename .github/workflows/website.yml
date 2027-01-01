@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.again.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -47,3 +47,10 @@ jobs:
           path: site
       - uses: actions/deploy-pages@v5
         id: deployment
+        continue-on-error: true
+      # now and then GitHub does not find what was uploaded a moment before
+      - run: sleep 60
+        if: steps.deployment.outcome == 'failure'
+      - uses: actions/deploy-pages@v5
+        id: again
+        if: steps.deployment.outcome == 'failure'
