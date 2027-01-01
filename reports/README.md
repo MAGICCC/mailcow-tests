@@ -4,6 +4,7 @@ Newest first. A full run also tests backup, restore, reboot and update.
 
 | | Run (UTC) | Version | Result | Time |
 |---|---|---|---|---:|
+| ✅ | [2027-01-01 02:10](2027-01-01-021008-staging.md) | staging [`d891e391`](https://github.com/mailcow/mailcow-dockerized/commit/d891e391df7add7c16cc0aefa1b03d2555e0d9cb) | 287 passed, 30 known bugs (full run) | 72 min |
 | ✅ | [2026-12-31 18:59](2026-12-31-185955-master.md) | master [`0219af29`](https://github.com/mailcow/mailcow-dockerized/commit/0219af297fcdc09f691b25137fda90aa7f881285) | 287 passed, 30 known bugs (full run) | 70 min |
 | ✅ | [2026-12-31 10:39](2026-12-31-103909-master.md) | master [`0219af29`](https://github.com/mailcow/mailcow-dockerized/commit/0219af297fcdc09f691b25137fda90aa7f881285) | 262 passed, 27 known bugs (full run) | 66 min |
 | ❌ | [2026-12-31 02:10](2026-12-31-021021-staging.md) | staging [`7d5a3942`](https://github.com/mailcow/mailcow-dockerized/commit/7d5a3942bac42000b8f3f5f91a07cfd8b845b7dc) | 1 failed, 254 passed, 28 known bugs, 3 known bugs fixed (full run) | 69 min |
