@@ -115,6 +115,8 @@ class LoginServer:
         self.url = f"https://{ip}:{self.port}"
         self.client, self.secret = "mailcow", secrets.token_urlsafe(18)
         self.people, self.codes, self.tokens, self.refused = {}, {}, {}, set()
+        self.access = {}  # those of the tokens that open something, the others are only good for new ones
+        self.app = None  # the person whose mail the token of an application opens
         self.server = ThreadingHTTPServer((ip, self.port), type("Handler", (Handler,), {"login": self}))
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(peer / "tls.crt", peer / "tls.key")
@@ -142,7 +144,15 @@ class LoginServer:
     def new_tokens(self, name):
         access, refresh = secrets.token_urlsafe(16), secrets.token_urlsafe(16)
         self.tokens |= {access: name, refresh: name}
+        self.access[access] = name
         return {"access_token": access, "refresh_token": refresh, "token_type": "Bearer", "expires_in": 300}
+
+    def expire(self, name):
+        """The tokens of this person are too old now. New ones can be asked for"""
+        for token in [t for t, owner in self.access.items() if owner == name]:
+            del self.access[token]
+            self.tokens.pop(token, None)
+        step(f"login server: the access of {name} has expired")
 
     def settings(self, **changes):
         """What an admin types into mailcow"""
@@ -180,7 +190,7 @@ class Handler(BaseHTTPRequestHandler):
             back = urlencode({"code": self.login.code(url.path.removeprefix("/as/")), "state": asked.get("state", "")})
             self.answer(302, Location=f"{self.login.back}?{back}")
         elif url.path == "/userinfo":
-            name = self.login.tokens.get(self.headers.get("Authorization", "").removeprefix("Bearer "))
+            name = self.login.access.get(self.headers.get("Authorization", "").removeprefix("Bearer "))
             self.answer(*((200, self.login.people[name]) if name else (401, {"error": "invalid_token"})))
         else:
             self.answer(404)
@@ -190,6 +200,8 @@ class Handler(BaseHTTPRequestHandler):
         kind = sent.get("grant_type")
         if (sent.get("client_id"), sent.get("client_secret")) != (self.login.client, self.login.secret):
             return self.answer(401, {"error": "invalid_client"})
+        if kind == "client_credentials" and self.login.app:
+            return self.answer(200, self.login.new_tokens(self.login.app))
         # a code counts once
         name = (self.login.codes.pop(sent.get("code"), None) if kind == "authorization_code" and
                 sent.get("redirect_uri") == self.login.back else self.login.tokens.pop(sent.get("refresh_token"), None))

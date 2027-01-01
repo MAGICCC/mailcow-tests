@@ -1,6 +1,5 @@
 """Mailboxes that move, get a new name or are shared"""
 import os
-import re
 import secrets
 from datetime import datetime, timezone
 from email import policy
@@ -11,7 +10,7 @@ import pytest
 from conftest import add_domain, new_password, remove_domain
 from helpers import (Mailbox, WebLogin, dav, in_quarantine, keep_refused_mail, new_mail, step, virus_mail, wait_for,
                      wait_for_webmail)
-from oldserver import OldServer
+from oldserver import OldServer, contents, store
 
 DOMAIN = "moving.test"
 
@@ -34,33 +33,6 @@ def remove_all(api):
         if items:
             api.post(f"delete/{kind}", items, "of these tests")
     remove_domain(api, DOMAIN)
-
-
-def store(conn, folder, msg, flags="", date=None):
-    """Puts a mail into a folder"""
-    conn.create(f'"{folder}"')
-    ok, answer = conn.append(f'"{folder}"', flags, date, msg.as_bytes(policy=policy.SMTP))
-    assert ok == "OK", answer
-    details = [folder, flags, f"{date:%d.%m.%Y}" if date else ""]
-    step(f"put \"{msg['Subject']}\" into {', '.join(d for d in details if d)}")
-
-
-def contents(box):
-    """All mails of a mailbox: (folder, subject) -> flags and date of arrival"""
-    found = {}
-    with box.imap() as conn:
-        for line in conn.list()[1]:
-            folder = line.decode().rsplit(' "/" ', 1)[-1].strip('"')
-            if conn.select(f'"{folder}"', readonly=True)[0] != "OK":
-                continue
-            for number in conn.search(None, "ALL")[1][0].split():
-                head, raw = conn.fetch(number.decode(), "(FLAGS INTERNALDATE BODY.PEEK[HEADER.FIELDS (SUBJECT)])")[1][0]
-                key = folder, raw.decode().partition(":")[2].strip()
-                assert key not in found, f"{key} is there twice"
-                found[key] = SimpleNamespace(flags=set(re.findall(r"\\(\w+)", head.decode())) - {"Recent"},
-                                             year=int(re.search(r'INTERNALDATE "\s?\d+-\w+-(\d+)', head.decode())[1]))
-    step(f"{box.address}: " + ("; ".join(f"{folder}: {subject}" for folder, subject in sorted(found)) or "empty"))
-    return found
 
 
 # --- import from another server ---

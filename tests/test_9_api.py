@@ -433,7 +433,9 @@ def test_answers_are_as_documented(api, visits, description):
             if r.elapsed.total_seconds() > 5:
                 step(f"get/{route} took {r.elapsed.total_seconds():.0f} s")
             try:  # a mailbox from before 2026-12-22 can have no value here, and it keeps that after an update
-                data = json.loads(re.sub(r'("recovery_email":\s*)null', r'\1""', r.text))
+                text = re.sub(r'("recovery_email":\s*)null', r'\1""', r.text)
+                # PHP writes an empty object as a list. Mail from a forwarding host can have no symbols
+                data = json.loads(re.sub(r'("symbols":\s*)\[\]', r'\1{}', text))
             except ValueError:
                 wrong.append(f"{address}: HTTP {r.status_code}, no JSON")
                 continue

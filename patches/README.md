@@ -27,10 +27,11 @@ of mailcow**: they have only been tried on the test server.
 | [relay-host-of-a-domain](relay-host-of-a-domain.patch) | A domain admin who may choose the relay host of a domain can choose one, but it is not stored | 2026-12a to 2026-12c, `staging` |
 | [reset-admin-without-terminal](reset-admin-without-terminal.patch) | `mailcow-reset-admin.sh -y` prints a password that does not work if another script calls it without a terminal | 2026-12a to 2026-12c, `staging` |
 | [webhook-example](webhook-example.patch) | In a new installation, the example in `mailcow.conf` for alerts to a chat has lost its placeholders. Every alert then says only `****` | 2026-12a to 2026-12c, `staging` |
+| [quarantine-attachments](quarantine-attachments.patch) | A mail whose attachment has a very long name cannot be opened in the quarantine. Of two attachments with the same name only the first one can be read, and one with an apostrophe in its name not at all | 2026-12a to 2026-12c, `staging` |
 
-They do not depend on each other and can be applied in any order. As of 31 December 2026 they fit every version in the table.
-With them, except the last four, which are newer, `staging` of 23 December [passed every test and 25 of the 28 known
-bugs were gone](../reports/2026-12-23-230412-staging.md).
+They do not depend on each other and can be applied in any order. As of 1 January 2027 they fit every version in the table.
+With them, except the last one, which is newer, `staging` of 31 December [passed every test and 26 of the 30 known bugs
+were gone](../reports/2027-01-01-121000-staging.md). The fourth one that is left needs the new Dovecot image.
 
 Three known bugs have no patch:
 

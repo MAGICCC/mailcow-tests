@@ -94,17 +94,19 @@ def test_contacts(lab, office, webmail):
     assert r.status_code == 201
     r = dav(lab, anna, f"Contacts/personal/{name}.vcf", "GET")
     assert r.ok and "Zoë" in r.content.decode() and "+49 30 1234" in r.text
+
+    def recipients():
+        return [e.text.split("\n")[0] for e in webmail.driver.find_elements(By.CSS_SELECTOR, "md-dialog md-chip")]
     field = write(webmail)
-    for typed, address in (("Dentist", "zoe@peer.test"), ("ben", ben.address)):
+    for number, (typed, address) in enumerate((("Dentist", "zoe@peer.test"), ("ben", ben.address)), 1):
         field.send_keys(typed)
         found = webmail.shown(".md-autocomplete-suggestions li").text
         step(f"typed {typed}, suggested: {' '.join(found.split())}")
         assert address in found
         webmail.click(".md-autocomplete-suggestions li")
-
-    def recipients():
-        return [e.text.split("\n")[0] for e in webmail.driver.find_elements(By.CSS_SELECTOR, "md-dialog md-chip")]
-    chosen = wait_for("both are recipients", lambda: len(recipients()) > 1 and recipients(), 15, 0.2)
+        # what is typed before the field is empty again gets lost
+        chosen = wait_for("it is a recipient", lambda: len(recipients()) == number and not field.get_property("value")
+                          and recipients(), 15, 0.2)
     step(f"recipients: {', '.join(chosen)}")
     assert len(chosen) == 2 and "zoe@peer.test" in chosen[0] and ben.address in chosen[1]
 

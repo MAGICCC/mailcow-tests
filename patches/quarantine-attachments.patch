@@ -1,0 +1,108 @@
+From bbf08c574d390a6f26bb69d30c4833ff80d05fab Mon Sep 17 00:00:00 2001
+From: MAGICCC <3279213+MAGICCC@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 13:32:33 +0000
+Subject: [PATCH] [Web] Quarantine: do not save attachments under the name from
+ the mail
+
+To show a mail in the quarantine, its attachments were saved in /tmp under
+the name they have in the mail. If that name is too long for a file (more
+than 255 bytes, for example 130 Cyrillic letters), this failed and the mail
+could not be opened at all. Of two attachments with the same name, the first
+one was shown for both, and one with an apostrophe in its name could not be
+opened. The files also stayed in /tmp.
+
+Use the content from the parser instead.
+
+Co-authored-by: Claude <noreply@anthropic.com>
+---
+ data/web/inc/ajax/qitem_details.php | 35 ++++++-----------------------
+ 1 file changed, 7 insertions(+), 28 deletions(-)
+
+diff --git a/data/web/inc/ajax/qitem_details.php b/data/web/inc/ajax/qitem_details.php
+index 53d8999e..53458f15 100644
+--- a/data/web/inc/ajax/qitem_details.php
++++ b/data/web/inc/ajax/qitem_details.php
+@@ -2,23 +2,6 @@
+ header("Content-Type: application/json");
+ require_once $_SERVER['DOCUMENT_ROOT'] . '/inc/prerequisites.inc.php';
+ 
+-function rrmdir($src) {
+-  $dir = opendir($src);
+-  while(false !== ( $file = readdir($dir)) ) {
+-    if (( $file != '.' ) && ( $file != '..' )) {
+-      $full = $src . '/' . $file;
+-      if ( is_dir($full) ) {
+-        rrmdir($full);
+-      }
+-      else {
+-        unlink($full);
+-      }
+-    }
+-  }
+-  closedir($dir);
+-  rmdir($src);
+-}
+-
+ function addAddresses(&$list, $mail, $headerName) {
+   $addresses = $mail->getAddresses($headerName);
+   foreach ($addresses as $address) {
+@@ -76,7 +59,6 @@ elseif (!empty($_GET['id']) && ctype_alnum($_GET['id'])) {
+     echo json_encode(array('error' => 'Access denied'));
+     exit();
+   }
+-  $tmpdir = '/tmp/' . $_GET['id'] . '/';
+   $mailc = quarantine('details', $_GET['id']);
+   if ($mailc === false) {
+     echo json_encode(array('error' => 'Access denied'));
+@@ -147,14 +129,11 @@ elseif (!empty($_GET['id']) && ctype_alnum($_GET['id'])) {
+     $data['subject'] = mb_convert_encoding($mail_parser->getHeader('subject'), "UTF-8", "auto");
+     (empty($data['subject'])) ? $data['subject'] = '-' : null;
+     // Get attachments
+-    if (is_dir($tmpdir)) {
+-      rrmdir($tmpdir);
+-    }
+-    mkdir('/tmp/' . $_GET['id']);
+-    $mail_parser->saveAttachments($tmpdir, true);
++    // Not saved as files: a name can be too long for a file, and two attachments can have the same one
+     $atts = $mail_parser->getAttachments(true);
+     if (count($atts) > 0) {
+       foreach ($atts as $key => $val) {
++        $contents[$key] = (string)$val->getContent();
+         $data['attachments'][$key] = array(
+           // Index
+           // 0 => file name
+@@ -163,8 +142,8 @@ elseif (!empty($_GET['id']) && ctype_alnum($_GET['id'])) {
+           // 3 => vt link by sha256
+           $val->getFilename(),
+           $val->getContentType(),
+-          filesize($tmpdir . $val->getFilename()),
+-          'https://www.virustotal.com/file/' . hash_file('SHA256', $tmpdir . $val->getFilename()) . '/analysis/'
++          strlen($contents[$key]),
++          'https://www.virustotal.com/file/' . hash('SHA256', $contents[$key]) . '/analysis/'
+         );
+       }
+     }
+@@ -189,9 +168,9 @@ elseif (!empty($_GET['id']) && ctype_alnum($_GET['id'])) {
+       $dl_id = intval($_GET['att']);
+       $dl_filename = filter_var($data['attachments'][$dl_id][0], FILTER_SANITIZE_STRING);
+       $dl_filename_short = strlen($dl_filename) > 20 ? substr($dl_filename, 0, 20) : $dl_filename;
+-      $dl_filename_extension = pathinfo($tmpdir . $dl_filename)['extension'];
++      $dl_filename_extension = pathinfo($dl_filename)['extension'];
+       $dl_filename_short = preg_replace('/\.' . $dl_filename_extension . '$/', '', $dl_filename_short);
+-      if (!is_dir($tmpdir . $dl_filename) && file_exists($tmpdir . $dl_filename)) {
++      if (isset($contents[$dl_id])) {
+         header('Pragma: public');
+         header('Expires: 0');
+         header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
+@@ -200,7 +179,7 @@ elseif (!empty($_GET['id']) && ctype_alnum($_GET['id'])) {
+         header('Content-Disposition: attachment; filename="'. $dl_filename_short . '.' . $dl_filename_extension . '";');
+         header('Content-Transfer-Encoding: binary');
+         header('Content-Length: ' . $data['attachments'][$dl_id][2]);
+-        readfile($tmpdir . $dl_filename);
++        echo $contents[$dl_id];
+         exit;
+       }
+     }
+-- 
+2.47.3
+
